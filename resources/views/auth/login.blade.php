@@ -1,111 +1,161 @@
-<!DOCTYPE html>
-<html lang="id" dir="ltr" class="light">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Masuk — Sistem Monitoring Material & MRP | PT. Medina Aqsa Arthatama</title>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('assets/images/logo/favicon.svg') }}">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@500;600&family=Wix+Madefor+Display:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{{ asset('assets/css/rt-plugins.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/app.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/medina-theme.css') }}">
-</head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm grid grid-cols-1 lg:grid-cols-12">
-        <!-- Left Brand Hero Panel (Adapted from referensi_stich/login_sistem_monitoring_material_mrp) -->
-        <div class="lg:col-span-5 p-8 sm:p-10 flex flex-col justify-between text-white" style="background: linear-gradient(155deg, #0B4DA2 0%, #07336D 100%);">
-            <div>
-                <div class="inline-flex items-center gap-3">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 border border-white/25 text-xl font-display font-extrabold">
-                        M
-                    </div>
-                    <div>
-                        <p class="text-base font-display font-bold tracking-tight">PT. Medina Aqsa Arthatama</p>
-                        <p class="text-xs text-blue-100">Sistem Monitoring Material &amp; MRP</p>
-                    </div>
-                </div>
+@extends('layouts.app-auth')
 
-                <h2 class="mt-8 text-2xl font-display font-bold leading-snug">
-                    Pantau Material Proyek &amp; Kendali RAB Secara Real-Time
-                </h2>
-                <p class="mt-3 text-sm text-blue-100 leading-relaxed">
-                    Kelola arus stok material kawasan, pencatatan pemakaian harian per unit rumah, serta rekomendasi order berbasis batas stok minimum dan Lead Time pemasok.
-                </p>
+@section('title', 'Masuk — Sistem Monitoring Material & MRP')
 
-                <div class="mt-6 grid grid-cols-2 gap-3">
-                    <div class="rounded-xl bg-white/10 border border-white/15 p-3.5">
-                        <p class="text-[11px] text-blue-100 uppercase tracking-wider font-semibold">Kawasan Aktif</p>
-                        <p class="mt-1 text-xl font-mono-num font-bold">2 Proyek</p>
-                    </div>
-                    <div class="rounded-xl bg-white/10 border border-white/15 p-3.5">
-                        <p class="text-[11px] text-blue-100 uppercase tracking-wider font-semibold">Unit Berjalan</p>
-                        <p class="mt-1 text-xl font-mono-num font-bold">12 Unit</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="mt-8 space-y-2 border-t border-white/15 pt-5 text-xs text-blue-100">
-                <div class="flex items-center gap-2">
-                    <iconify-icon icon="heroicons-outline:check-circle" class="text-base text-emerald-300"></iconify-icon>
-                    <span>Hierarki Kawasan &rarr; Blok &rarr; Unit Rumah</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <iconify-icon icon="heroicons-outline:check-circle" class="text-base text-emerald-300"></iconify-icon>
-                    <span>Status Pengadaan Tegas: Stok Aman &amp; Wajib Order</span>
-                </div>
+@section('content')
+<div class="min-h-screen w-full flex flex-col lg:flex-row bg-white" x-data="{ role: 'admin', showPassword: false, emails: { admin: 'budi.santoso@medinaaqsa.co.id', mandor: 'hendra.wijaya@medinaaqsa.co.id', owner: 'ahmad.rasyid@medinaaqsa.co.id' } }">
+    <!-- Panel Kiri: Form Login -->
+    <div class="w-full lg:w-[43%] xl:w-[40%] min-h-screen flex flex-col justify-between px-8 sm:px-12 py-8 bg-white border-r border-slate-200">
+        <!-- Brand Header -->
+        <div class="flex items-center gap-3">
+            <img src="{{ asset('assets/images/logo/medina-logo.png') }}" alt="Logo PT. Medina Aqsa Arthatama" class="h-9 w-auto object-contain shrink-0">
+            <div class="flex flex-col leading-tight">
+                <span class="font-title text-sm font-bold text-[#0B4DA2]">PT. Medina Aqsa Arthatama</span>
+                <span class="font-body text-xs text-slate-500">Developer &amp; Manajemen Properti</span>
             </div>
         </div>
 
-        <!-- Right Login Form -->
-        <div class="lg:col-span-7 p-8 sm:p-10 flex flex-col justify-center">
-            <div class="mb-6">
-                <span class="badge-primary-soft mb-2">Portal Internal</span>
-                <h1 class="text-2xl font-display font-bold text-slate-900">Sistem Monitoring Material &amp; MRP</h1>
-                <p class="mt-1 text-sm text-slate-500">Masuk menggunakan akun aktif yang terdaftar di sistem.</p>
-            </div>
+        <!-- Form Area -->
+        <div class="w-full max-w-md mx-auto my-10">
+            <div class="w-7 h-0.5 bg-[#9B1B20] mb-4"></div>
+            <h1 class="font-headline text-3xl font-bold text-slate-900 leading-tight">
+                Sistem Monitoring<br>Material &amp; MRP
+            </h1>
+            <p class="mt-2 font-body text-sm text-slate-500">
+                Masuk sesuai hak akses Anda (Admin, Mandor, atau Owner)
+            </p>
 
-            <form action="{{ route('dashboard') }}" method="GET" class="space-y-4">
+            <form action="{{ route('login.submit') }}" method="POST" novalidate data-medina-validate class="mt-6 flex flex-col gap-5">
+                @csrf
+                <input type="hidden" name="role" :value="role">
+
+                <!-- Peran Akses Pill Switcher -->
                 <div>
-                    <label for="email" class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Email</label>
-                    <input type="email" id="email" name="email" value="admin@medina.co.id" placeholder="nama@medina.co.id" class="medina-input" required>
+                    <span class="block font-label text-xs font-semibold text-slate-700 mb-2">Peran Akses</span>
+                    <div class="grid grid-cols-3 p-1 rounded-full bg-slate-100 border border-slate-200">
+                        <button type="button" @click="role = 'admin'; $refs.emailInput.value = emails.admin"
+                                :class="role === 'admin' ? 'bg-[#0B4DA2] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                                class="py-2 rounded-full font-label text-xs font-semibold transition-all duration-150">
+                            Admin
+                        </button>
+                        <button type="button" @click="role = 'mandor'; $refs.emailInput.value = emails.mandor"
+                                :class="role === 'mandor' ? 'bg-[#0B4DA2] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                                class="py-2 rounded-full font-label text-xs font-semibold transition-all duration-150">
+                            Mandor
+                        </button>
+                        <button type="button" @click="role = 'owner'; $refs.emailInput.value = emails.owner"
+                                :class="role === 'owner' ? 'bg-[#0B4DA2] text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+                                class="py-2 rounded-full font-label text-xs font-semibold transition-all duration-150">
+                            Owner
+                        </button>
+                    </div>
                 </div>
 
+                <!-- Email / Username -->
                 <div>
-                    <label for="password" class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
-                    <input type="password" id="password" name="password" value="Medina2026" placeholder="••••••••" class="medina-input" required>
-                    <p class="mt-1.5 text-[11px] text-slate-400">
-                        Keamanan login: maksimal 3 kali percobaan gagal per 30 detik. Hanya akun berstatus aktif yang diizinkan masuk.
-                    </p>
+                    <label for="email" class="block font-label text-xs font-semibold text-slate-700 mb-1.5">Email / Username</label>
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none" aria-hidden="true">person</span>
+                        <input
+                            x-ref="emailInput"
+                            id="email"
+                            type="email"
+                            name="email"
+                            value="{{ old('email', 'budi.santoso@medinaaqsa.co.id') }}"
+                            placeholder="admin@medina-arthatama.co.id"
+                            data-required="Email atau username wajib diisi"
+                            class="w-full pl-10 pr-3 py-2.5 rounded-lg border @error('email') border-[#9B1B20] ring-1 ring-[#9B1B20]/30 bg-red-50/30 @else border-slate-300 bg-white @enderror text-slate-900 font-body text-sm placeholder:text-slate-400 focus:border-[#0B4DA2] focus:ring-[#0B4DA2]"
+                        >
+                    </div>
+                    @error('email')
+                        <p class="text-xs text-[#9B1B20] mt-1 font-medium">{{ $message }}</p>
+                    @enderror
                 </div>
 
-                <div class="pt-2">
-                    <button type="submit" class="btn-medina-primary w-full py-2.5 text-sm">
-                        <iconify-icon icon="heroicons-outline:login" class="text-base"></iconify-icon>
-                        <span>Masuk ke Dashboard</span>
+                <!-- Kata Sandi -->
+                <div>
+                    <label for="password" class="block font-label text-xs font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
+                    <div class="relative">
+                        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-lg pointer-events-none" aria-hidden="true">lock</span>
+                        <input
+                            id="password"
+                            :type="showPassword ? 'text' : 'password'"
+                            name="password"
+                            value="Medina2026"
+                            placeholder="Masukkan kata sandi"
+                            data-required="Kata sandi wajib diisi"
+                            class="w-full pl-10 pr-10 py-2.5 rounded-lg border @error('password') border-[#9B1B20] ring-1 ring-[#9B1B20]/30 bg-red-50/30 @else border-slate-300 bg-white @enderror text-slate-900 font-body text-sm placeholder:text-slate-400 focus:border-[#0B4DA2] focus:ring-[#0B4DA2]"
+                        >
+                        <button type="button" @click="showPassword = !showPassword" aria-label="Tampilkan kata sandi"
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700">
+                            <span class="material-symbols-outlined text-lg" x-text="showPassword ? 'visibility_off' : 'visibility'"></span>
+                        </button>
+                    </div>
+                    @error('password')
+                        <p class="text-xs text-[#9B1B20] mt-1 font-medium">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Ingat Sesi & Lupa Kata Sandi -->
+                <div class="flex items-center justify-between text-xs">
+                    <label class="inline-flex items-center gap-2 text-slate-600 cursor-pointer">
+                        <input type="checkbox" name="remember" class="rounded-full border-slate-300 text-[#0B4DA2] focus:ring-[#0B4DA2]">
+                        <span>Ingat sesi saya</span>
+                    </label>
+                    <button type="button" onclick="window.showToast('error', 'Hubungi Administrator', 'Reset kata sandi dilakukan melalui Admin Utama PT. Medina Aqsa Arthatama.')"
+                            class="font-semibold text-[#0B4DA2] hover:underline">
+                        Lupa kata sandi?
                     </button>
                 </div>
-            </form>
 
-            <!-- Quick Role Preview Switcher (Tahap 1 UI Dummy) -->
-            <div class="mt-7 border-t border-slate-100 pt-5">
-                <p class="text-xs font-semibold text-slate-500 mb-2.5">Uji Tampilan Berdasarkan Peran (Mode Preview UI):</p>
-                <div class="grid grid-cols-3 gap-2">
-                    <a href="{{ route('ui.switch_role', ['role' => 'admin', 'redirect' => 'dashboard']) }}" class="btn-medina-outline text-xs py-2 justify-center">
-                        Admin Proyek
-                    </a>
-                    <a href="{{ route('ui.switch_role', ['role' => 'mandor', 'redirect' => 'dashboard']) }}" class="btn-medina-outline text-xs py-2 justify-center">
-                        Mandor Lapangan
-                    </a>
-                    <a href="{{ route('ui.switch_role', ['role' => 'owner', 'redirect' => 'dashboard']) }}" class="btn-medina-outline text-xs py-2 justify-center">
-                        Owner (Read-Only)
-                    </a>
+                <!-- Submit -->
+                <button type="submit"
+                        class="w-full py-3 rounded-lg bg-[#0B4DA2] hover:bg-[#083B7E] text-white font-label text-sm font-semibold shadow-sm transition-colors duration-150">
+                    Masuk ke Sistem
+                </button>
+            </form>
+        </div>
+
+        <!-- Bottom Footer -->
+        <div class="flex items-center justify-between text-xs text-slate-400 pt-4 border-t border-slate-100">
+            <span>&copy; {{ date('Y') }} PT. Medina Aqsa Arthatama</span>
+            <span class="font-mono">MRP v2.4</span>
+        </div>
+    </div>
+
+    <!-- Panel Kanan: Foto Perumahan Full-Bleed + Overlay Konten -->
+    <div class="hidden lg:flex lg:w-[57%] xl:w-[60%] relative overflow-hidden bg-slate-900">
+        <img src="{{ asset('assets/images/logo/rumah-medina.jpg') }}" alt="Perumahan PT. Medina Aqsa Arthatama"
+             class="absolute inset-0 w-full h-full object-cover object-center">
+
+        <!-- Gradient Overlay agar teks putih terbaca tajam di bawah -->
+        <div class="absolute inset-0 bg-gradient-to-t from-[#061835]/95 via-[#0B2A5B]/35 to-transparent"></div>
+
+        <!-- Konten Bawah -->
+        <div class="relative z-10 mt-auto w-full p-12 xl:p-16 text-white">
+            <div class="w-8 h-0.5 bg-[#9B1B20] mb-4"></div>
+            <h2 class="font-headline text-3xl xl:text-4xl font-bold leading-tight max-w-xl">
+                Pantau Material Proyek &amp; Kendali RAB Secara Real-Time
+            </h2>
+            <p class="mt-3 font-body text-sm xl:text-base text-slate-200 max-w-xl leading-relaxed">
+                Sinkronisasi stok kawasan, kalkulasi kebutuhan MRP otomatis, dan pelaporan pemakaian unit langsung dari lapangan.
+            </p>
+
+            <div class="mt-8 pt-6 border-t border-white/15 grid grid-cols-3 gap-6 max-w-xl">
+                <div>
+                    <p class="font-headline text-xl font-bold tabular-nums">3 Kawasan</p>
+                    <p class="text-xs text-slate-300 mt-0.5">Terintegrasi aktif</p>
+                </div>
+                <div>
+                    <p class="font-headline text-xl font-bold tabular-nums">48 Unit</p>
+                    <p class="text-xs text-slate-300 mt-0.5">Monitoring progres RAB</p>
+                </div>
+                <div>
+                    <p class="font-headline text-xl font-bold tabular-nums">92% Sesuai</p>
+                    <p class="text-xs text-slate-300 mt-0.5">Efisiensi anggaran material</p>
                 </div>
             </div>
         </div>
     </div>
-
-    <script src="{{ asset('assets/js/iconify.js') }}"></script>
-</body>
-</html>
+</div>
+@endsection

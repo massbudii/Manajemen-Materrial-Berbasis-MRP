@@ -1,96 +1,86 @@
 @extends('layouts.app')
 
 @section('title', 'Master Blok')
-@section('page_title', 'Master Blok Perumahan')
-@section('page_subtitle', 'Pengelompokan blok bangunan yang terhubung ke setiap kawasan proyek')
+@section('breadcrumb_parent', 'Master Data')
+@section('breadcrumb_current', 'Blok')
+@section('search_placeholder', 'Cari nama blok...')
 
 @section('content')
 @php $isAdmin = ($activeRole ?? session('ui_role', 'admin')) === 'admin'; @endphp
 
-<div class="medina-card overflow-hidden">
-    <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-            <select class="medina-select w-60">
-                <option value="">Semua Kawasan</option>
-                <option>Medina Residence 1 — Cileunyi</option>
-                <option>Medina Residence 2 — Jatinangor</option>
-            </select>
-            <input type="text" placeholder="Cari nama blok..." class="medina-input w-48">
+    <section class="flex flex-wrap items-start justify-between gap-gutter-md">
+        <div class="flex flex-col gap-1 max-w-2xl">
+            <h1 class="font-headline text-headline-lg text-light-on-surface">Master Blok Perumahan</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">Pengelompokan blok rumah yang terhubung langsung ke masing-masing kawasan proyek.</p>
         </div>
-
-        @if($isAdmin)
-            <button type="button" onclick="openMedinaModal('modalBlok')" class="btn-medina-primary">
-                <iconify-icon icon="heroicons-outline:plus" class="text-base"></iconify-icon>
-                <span>Tambah Blok (Relasi Kawasan)</span>
-            </button>
-        @else
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                <iconify-icon icon="heroicons-outline:eye" class="text-sm"></iconify-icon>
+        @if(!$isAdmin)
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">
+                <span class="material-symbols-outlined text-title-md">visibility</span>
                 <span>Mode Pantau (Read-Only)</span>
             </span>
         @endif
-    </div>
+    </section>
 
-    <div class="overflow-x-auto">
-        <table class="medina-table">
-            <thead>
-                <tr>
-                    <th>Kawasan (Relasi)</th>
-                    <th>Kode Kawasan</th>
-                    <th>Nama Blok</th>
-                    <th>Jumlah Unit</th>
-                    @if($isAdmin)
-                        <th class="text-right">Aksi</th>
-                    @endif
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($bloks as $b)
-                    <tr>
-                        <td class="font-semibold text-slate-900">{{ $b['kawasan'] }}</td>
-                        <td class="font-mono-num font-semibold" style="color:#0B4DA2;">{{ $b['kode_kawasan'] }}</td>
-                        <td class="font-bold text-slate-900">{{ $b['nama_blok'] }}</td>
-                        <td class="font-mono-num text-slate-700">{{ $b['jumlah_unit'] }} Unit</td>
-                        @if($isAdmin)
-                            <td class="text-right whitespace-nowrap">
-                                <div class="inline-flex items-center gap-1.5">
-                                    <button type="button" onclick="openMedinaModal('modalBlok')" class="btn-medina-outline text-xs py-1 px-2.5">Edit</button>
-                                    <button type="button" onclick="alert('Mode UI Dummy: Data blok dihapus.')" class="btn-medina-danger text-xs py-1 px-2.5">Hapus</button>
-                                </div>
-                            </td>
-                        @endif
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-</div>
-
-@if($isAdmin)
-<div id="modalBlok" class="medina-modal-backdrop">
-    <div class="w-full max-w-md rounded-xl bg-white border border-slate-200 shadow-xl overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 class="text-base font-display font-bold text-slate-900">Tambah Blok (Relasi Kawasan)</h3>
-            <button type="button" onclick="closeMedinaModal('modalBlok')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
-        </div>
-        <form onsubmit="event.preventDefault(); closeMedinaModal('modalBlok'); alert('Mode UI Dummy: Data blok disimulasikan tersimpan.');" class="p-5 space-y-4">
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Kawasan</label>
-                <select class="medina-select" required>
-                    <option>Medina Residence 1 — Cileunyi</option>
-                    <option>Medina Residence 2 — Jatinangor</option>
+    @if($isAdmin)
+    <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden">
+        <header class="px-gutter-md py-gutter-md border-b border-light-outline-variant flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-primary text-title-lg">grid_view</span>
+            <h2 class="font-title text-title-lg text-light-on-surface">Tambah Blok (Relasi Kawasan)</h2>
+        </header>
+        <form novalidate data-medina-validate data-toast-success="Data blok baru berhasil disimpan." data-reset-on-submit class="p-gutter-md grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-start">
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface">Kawasan</span>
+                <select name="kawasan_id" data-required="Pilih kawasan terlebih dahulu" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 pl-3 pr-8">
+                    <option value="">-- Pilih Kawasan --</option>
+                    <option value="1">Medina Residence 1 — Cileunyi</option>
+                    <option value="2">Medina Residence 2 — Jatinangor</option>
                 </select>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Blok</label>
-                <input type="text" class="medina-input" placeholder="Contoh: Blok C" required>
-            </div>
-            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-                <button type="button" onclick="closeMedinaModal('modalBlok')" class="btn-medina-outline">Batal</button>
-                <button type="submit" class="btn-medina-primary">Simpan</button>
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface">Nama Blok</span>
+                <input type="text" name="nama_blok" placeholder="Contoh: Blok C" data-required="Nama blok wajib diisi" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 px-3">
+            </label>
+            <div class="pt-5">
+                <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-tertiary font-label text-label-md">
+                    <span class="material-symbols-outlined text-title-md">add</span>
+                    <span>Simpan Blok</span>
+                </button>
             </div>
         </form>
-    </div>
-</div>
-@endif
+    </section>
+    @endif
+
+    <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden">
+        <div class="w-full overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                    <tr>
+                        <th class="px-3 py-3.5 font-label text-label-md text-light-on-surface-variant">Kawasan (Relasi)</th>
+                        <th class="px-3 py-3.5 font-label text-label-md text-light-on-surface-variant">Kode Kawasan</th>
+                        <th class="px-3 py-3.5 font-label text-label-md text-light-on-surface-variant">Blok</th>
+                        <th class="px-3 py-3.5 font-label text-label-md text-light-on-surface-variant">Jumlah Unit</th>
+                        @if($isAdmin)
+                            <th class="px-3 py-3.5 font-label text-label-md text-light-on-surface-variant text-right">Aksi</th>
+                        @endif
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant">
+                    @foreach($bloks as $b)
+                        <tr class="hover:bg-light-surface-container-low/60">
+                            <td class="px-3 py-3.5 font-title text-title-md text-light-on-surface">{{ $b['kawasan'] }}</td>
+                            <td class="px-3 py-3.5 font-mono text-mono-md text-light-primary">{{ $b['kode_kawasan'] }}</td>
+                            <td class="px-3 py-3.5 font-title text-title-md text-light-on-surface">{{ $b['nama_blok'] }}</td>
+                            <td class="px-3 py-3.5 font-mono text-mono-md text-light-on-surface-variant tabular-nums">{{ $b['jumlah_unit'] }} Unit</td>
+                            @if($isAdmin)
+                                <td class="px-3 py-3.5 text-right whitespace-nowrap">
+                                    <button type="button" onclick="window.showToast('error', 'Hapus Blok', 'Simulasi penghapusan {{ $b['nama_blok'] }}.')"
+                                            class="px-3 py-1.5 rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container font-label text-label-sm">Hapus</button>
+                                </td>
+                            @endif
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </section>
 @endsection

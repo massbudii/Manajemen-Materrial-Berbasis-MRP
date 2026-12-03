@@ -10,11 +10,12 @@
     @include('layouts.style')
     @stack('styles')
 </head>
-<body class="bg-light-surface text-light-on-surface font-body antialiased">
-    <main class="min-h-screen flex items-center justify-center p-gutter-lg">
+<body class="bg-white text-slate-800 font-body antialiased">
+    <main class="min-h-screen w-full">
         @yield('content')
     </main>
 
+    @include('layouts.alert')
     @include('layouts.script')
 </body>
 </html>

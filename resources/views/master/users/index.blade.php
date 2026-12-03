@@ -69,22 +69,22 @@
             </span>
         </header>
 
-        <form id="create-user-form" class="p-gutter-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-gutter-md items-end">
+        <form id="create-user-form" novalidate class="p-gutter-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-gutter-md items-start">
             <label class="flex flex-col gap-1 lg:col-span-1">
                 <span class="font-label text-label-sm text-light-on-surface">Nama Lengkap</span>
-                <input id="new-user-name" type="text" required placeholder="Contoh: Arif Rahman" class="rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-sm py-2 px-3">
+                <input id="new-user-name" name="name" type="text" placeholder="Contoh: Arif Rahman" data-required="Nama lengkap wajib diisi" class="rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-sm py-2 px-3">
             </label>
             <label class="flex flex-col gap-1 lg:col-span-1">
                 <span class="font-label text-label-sm text-light-on-surface">Email / Username</span>
-                <input id="new-user-email" type="email" required placeholder="arif@medinaaqsa.co.id" class="rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-sm py-2 px-3">
+                <input id="new-user-email" name="email" type="email" placeholder="arif@medinaaqsa.co.id" data-required="Alamat email wajib diisi" class="rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-sm py-2 px-3">
             </label>
             <label class="flex flex-col gap-1 lg:col-span-1">
                 <span class="font-label text-label-sm text-light-on-surface">Kata Sandi Awal</span>
-                <input id="new-user-password" type="password" required value="Medina2026!" pattern="^[A-Z](?=.*[0-9]).+$" title="Diawali huruf kapital dan mengandung minimal 1 angka" class="rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-sm py-2 px-3">
+                <input id="new-user-password" name="password" type="password" value="Medina2026!" data-required="Kata sandi awal wajib diisi" data-pattern="^[A-Z](?=.*[0-9]).+$" data-pattern-message="Diawali huruf kapital & mengandung angka" class="rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-sm py-2 px-3">
             </label>
             <label class="flex flex-col gap-1 lg:col-span-1">
                 <span class="font-label text-label-sm text-light-on-surface">Peran Akun</span>
-                <select id="new-user-role" class="rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-sm py-2 pl-3 pr-8">
+                <select id="new-user-role" name="role" data-required="Pilih peran akun terlebih dahulu" class="rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-sm py-2 pl-3 pr-8">
                     <option value="Mandor" selected>Mandor</option>
                     <option value="Admin">Admin</option>
                     <option value="Owner">Owner</option>
@@ -92,12 +92,12 @@
             </label>
             <label class="flex flex-col gap-1 lg:col-span-1">
                 <span class="font-label text-label-sm text-light-on-surface">Status Akun</span>
-                <select id="new-user-status" class="rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-sm py-2 pl-3 pr-8">
+                <select id="new-user-status" name="status" data-required="Pilih status akun terlebih dahulu" class="rounded border border-light-outline-variant bg-light-surface text-light-on-surface font-body text-body-sm py-2 pl-3 pr-8">
                     <option value="Aktif" selected>Aktif</option>
                     <option value="Nonaktif">Nonaktif</option>
                 </select>
             </label>
-            <div class="lg:col-span-1">
+            <div class="lg:col-span-1 pt-5">
                 <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-tertiary font-label text-label-md whitespace-nowrap">
                     <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
                     <span>Buat Akun</span>
@@ -269,11 +269,11 @@
         var createFeedback = document.getElementById('create-user-feedback');
         createForm.addEventListener('submit', function (e) {
             e.preventDefault();
+            if (!window.validateMedinaForm(createForm)) return;
             var name = document.getElementById('new-user-name').value.trim();
             var email = document.getElementById('new-user-email').value.trim();
             var role = document.getElementById('new-user-role').value;
             var status = document.getElementById('new-user-status').value;
-            if (!name || !email) return;
 
             var initials = name.split(/\s+/).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join('') || 'U';
             var roleBadgeClass = role === 'Owner'

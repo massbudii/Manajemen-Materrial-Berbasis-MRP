@@ -1,170 +1,146 @@
 @extends('layouts.app')
 
 @section('title', 'Data Unit Rumah & Jadwal Pembangunan')
-@section('page_title', 'Data Unit Rumah & Jadwal Pembangunan')
-@section('page_subtitle', 'Daftar unit rumah per blok beserta standar durasi pengerjaan 12 minggu (3 bulan)')
+@section('breadcrumb_parent', 'Master Data')
+@section('breadcrumb_current', 'Unit Rumah')
+@section('search_placeholder', 'Cari nomor unit rumah...')
 
 @section('content')
 @php $isAdmin = ($activeRole ?? session('ui_role', 'admin')) === 'admin'; @endphp
 
-<!-- KPI Strip (Adapted from referensi_stich/data_unit_rumah_jadwal_pembangunan) -->
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-    <div class="medina-card p-4">
-        <p class="text-xs font-semibold uppercase text-slate-500">Unit Berjalan</p>
-        <p class="mt-1 text-2xl font-mono-num font-bold" style="color:#0B4DA2;">{{ collect($units)->where('status_pembangunan', 'berjalan')->count() }} <span class="text-xs font-sans font-medium text-slate-500">Unit</span></p>
-    </div>
-    <div class="medina-card p-4">
-        <p class="text-xs font-semibold uppercase text-slate-500">Belum Mulai</p>
-        <p class="mt-1 text-2xl font-mono-num font-bold text-slate-700">{{ collect($units)->where('status_pembangunan', 'belum_mulai')->count() }} <span class="text-xs font-sans font-medium text-slate-500">Unit</span></p>
-    </div>
-    <div class="medina-card p-4">
-        <p class="text-xs font-semibold uppercase text-slate-500">Unit Selesai</p>
-        <p class="mt-1 text-2xl font-mono-num font-bold text-emerald-700">{{ collect($units)->where('status_pembangunan', 'selesai')->count() }} <span class="text-xs font-sans font-medium text-slate-500">Unit</span></p>
-    </div>
-</div>
-
-<div class="medina-card overflow-hidden">
-    <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-            <select class="medina-select w-52">
-                <option value="">Semua Kawasan</option>
-                <option>Medina Residence 1</option>
-                <option>Medina Residence 2</option>
-            </select>
-            <select class="medina-select w-44">
-                <option value="">Semua Status</option>
-                <option value="belum_mulai">Belum Mulai</option>
-                <option value="berjalan">Berjalan</option>
-                <option value="selesai">Selesai</option>
-            </select>
-            <input type="text" placeholder="Cari nomor unit..." class="medina-input w-44">
+    <section class="flex flex-wrap items-start justify-between gap-gutter-md">
+        <div class="flex flex-col gap-1 max-w-2xl">
+            <h1 class="font-headline text-headline-lg text-light-on-surface">Data Unit Rumah &amp; Jadwal Pembangunan</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">Daftar unit rumah per blok beserta standar durasi pengerjaan 12 minggu (3 bulan).</p>
         </div>
-
-        @if($isAdmin)
-            <button type="button" onclick="openMedinaModal('modalUnit')" class="btn-medina-primary">
-                <iconify-icon icon="heroicons-outline:plus" class="text-base"></iconify-icon>
-                <span>Tambah Unit Rumah</span>
-            </button>
-        @else
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                <iconify-icon icon="heroicons-outline:eye" class="text-sm"></iconify-icon>
+        @if(!$isAdmin)
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">
+                <span class="material-symbols-outlined text-title-md">visibility</span>
                 <span>Mode Pantau (Read-Only)</span>
             </span>
         @endif
-    </div>
+    </section>
 
-    <div class="overflow-x-auto">
-        <table class="medina-table">
-            <thead>
-                <tr>
-                    <th>Nomor Unit</th>
-                    <th>Kawasan &amp; Blok</th>
-                    <th>Tipe Rumah</th>
-                    <th>Tanggal Mulai</th>
-                    <th>Durasi</th>
-                    <th>Tanggal Selesai</th>
-                    <th>Status Pembangunan</th>
-                    @if($isAdmin)
-                        <th class="text-right">Aksi</th>
-                    @endif
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($units as $u)
-                    <tr>
-                        <td class="font-mono-num font-bold" style="color:#0B4DA2;">{{ $u['nomor_unit'] }}</td>
-                        <td>
-                            <p class="font-semibold text-slate-900">{{ $u['kawasan'] }}</p>
-                            <p class="text-[11px] text-slate-500">{{ $u['blok'] }}</p>
-                        </td>
-                        <td class="text-slate-700">{{ $u['tipe_unit'] }}</td>
-                        <td class="font-mono-num text-slate-600 whitespace-nowrap">{{ $u['tanggal_mulai'] }}</td>
-                        <td class="font-mono-num text-slate-700">{{ $u['durasi_minggu'] }} Minggu</td>
-                        <td class="font-mono-num text-slate-600 whitespace-nowrap">{{ $u['tanggal_selesai'] }}</td>
-                        <td>
-                            @if($u['status_pembangunan'] === 'berjalan')
-                                <span class="badge-primary-soft">Berjalan</span>
-                            @elseif($u['status_pembangunan'] === 'selesai')
-                                <span class="badge-stok-aman">Selesai</span>
-                            @else
-                                <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">Belum Mulai</span>
-                            @endif
-                        </td>
-                        @if($isAdmin)
-                            <td class="text-right whitespace-nowrap">
-                                <div class="inline-flex items-center gap-1.5">
-                                    <button type="button" onclick="openMedinaModal('modalUnit')" class="btn-medina-outline text-xs py-1 px-2.5">Edit</button>
-                                    <button type="button" onclick="alert('Mode UI Dummy: Unit rumah dihapus.')" class="btn-medina-danger text-xs py-1 px-2.5">Hapus</button>
-                                </div>
-                            </td>
-                        @endif
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-</div>
-
-@if($isAdmin)
-<div id="modalUnit" class="medina-modal-backdrop">
-    <div class="w-full max-w-lg rounded-xl bg-white border border-slate-200 shadow-xl overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 class="text-base font-display font-bold text-slate-900">Tambah Unit Rumah</h3>
-            <button type="button" onclick="closeMedinaModal('modalUnit')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+    <!-- 3 Kartu KPI (referensi_stich/data_unit_rumah_jadwal_pembangunan) -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between">
+            <div class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-light-on-surface-variant">Unit Berjalan</span>
+                <span class="font-headline text-headline-lg text-light-primary tabular-nums">{{ collect($units)->where('status_pembangunan', 'berjalan')->count() }}</span>
+            </div>
+            <div class="w-11 h-11 rounded bg-light-primary-container text-light-primary flex items-center justify-center"><span class="material-symbols-outlined text-headline-sm">construction</span></div>
         </div>
-        <form onsubmit="event.preventDefault(); closeMedinaModal('modalUnit'); alert('Mode UI Dummy: Data unit rumah disimulasikan tersimpan.');" class="p-5 space-y-4">
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Blok (Relasi Kawasan)</label>
-                    <select class="medina-select" required>
-                        <option>Medina Residence 1 — Blok A</option>
-                        <option>Medina Residence 1 — Blok B</option>
-                        <option>Medina Residence 2 — Blok C</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tipe Unit</label>
-                    <select class="medina-select" required>
-                        <option>Tipe 36/72</option>
-                        <option>Tipe 45/90</option>
-                        <option>Tipe 54/105</option>
-                    </select>
-                </div>
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between">
+            <div class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-light-on-surface-variant">Belum Mulai</span>
+                <span class="font-headline text-headline-lg text-light-on-surface-variant tabular-nums">{{ collect($units)->where('status_pembangunan', 'belum_mulai')->count() }}</span>
             </div>
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Unit</label>
-                    <input type="text" class="medina-input font-mono-num" placeholder="A-05" required>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Durasi Pengerjaan (Minggu)</label>
-                    <input type="number" value="12" min="1" class="medina-input font-mono-num" required>
-                </div>
+            <div class="w-11 h-11 rounded bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center"><span class="material-symbols-outlined text-headline-sm">schedule</span></div>
+        </div>
+        <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between">
+            <div class="flex flex-col gap-1">
+                <span class="font-label text-label-md text-light-on-surface-variant">Unit Selesai</span>
+                <span class="font-headline text-headline-lg text-success tabular-nums">{{ collect($units)->where('status_pembangunan', 'selesai')->count() }}</span>
             </div>
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Mulai</label>
-                    <input type="date" class="medina-input" required>
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Selesai</label>
-                    <input type="date" class="medina-input" required>
-                </div>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Status Pembangunan</label>
-                <select class="medina-select">
-                    <option value="belum_mulai">Belum Mulai</option>
-                    <option value="berjalan" selected>Berjalan</option>
-                    <option value="selesai">Selesai</option>
+            <div class="w-11 h-11 rounded bg-success-container text-on-success-container flex items-center justify-center"><span class="material-symbols-outlined text-headline-sm">home_work</span></div>
+        </div>
+    </section>
+
+    @if($isAdmin)
+    <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden">
+        <header class="px-gutter-md py-gutter-md border-b border-light-outline-variant flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-primary text-title-lg">add_home</span>
+            <h2 class="font-title text-title-lg text-light-on-surface">Tambah Unit Rumah</h2>
+        </header>
+        <form novalidate data-medina-validate data-toast-success="Data unit rumah baru berhasil disimpan." data-reset-on-submit class="p-gutter-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-gutter-md items-start">
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface">Blok (Relasi)</span>
+                <select name="blok_id" data-required="Pilih blok terlebih dahulu" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 pl-3 pr-8">
+                    <option value="">-- Pilih Blok --</option>
+                    <option value="1">Medina Res. 1 — Blok A</option>
+                    <option value="2">Medina Res. 1 — Blok B</option>
+                    <option value="3">Medina Res. 2 — Blok C</option>
                 </select>
-            </div>
-            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-                <button type="button" onclick="closeMedinaModal('modalUnit')" class="btn-medina-outline">Batal</button>
-                <button type="submit" class="btn-medina-primary">Simpan</button>
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface">Tipe Unit</span>
+                <select name="tipe_unit_id" data-required="Pilih tipe unit terlebih dahulu" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 pl-3 pr-8">
+                    <option value="">-- Pilih Tipe --</option>
+                    <option value="1">Tipe 36/72</option>
+                    <option value="2">Tipe 45/90</option>
+                    <option value="3">Tipe 54/105</option>
+                </select>
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface">Nomor Unit</span>
+                <input type="text" name="nomor_unit" placeholder="A-05" data-required="Nomor unit wajib diisi" class="rounded border border-light-outline-variant bg-light-surface font-mono text-mono-md py-2 px-3">
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface">Tanggal Mulai</span>
+                <input type="date" name="tanggal_mulai" data-required="Tanggal mulai wajib diisi" class="rounded border border-light-outline-variant bg-light-surface font-mono text-mono-md py-2 px-3">
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface">Durasi (Minggu)</span>
+                <input type="number" name="durasi_minggu" value="12" data-required="Durasi minggu wajib diisi" data-min="1" data-min-message="Minimal 1 minggu" class="rounded border border-light-outline-variant bg-light-surface font-mono text-mono-md py-2 px-3">
+            </label>
+            <div class="pt-5">
+                <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-tertiary font-label text-label-md">
+                    <span class="material-symbols-outlined text-title-md">add</span>
+                    <span>Simpan Unit</span>
+                </button>
             </div>
         </form>
-    </div>
-</div>
-@endif
+    </section>
+    @endif
+
+    <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden">
+        <div class="w-full overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                    <tr>
+                        <th class="px-3 py-3.5 font-label text-label-md text-light-on-surface-variant">Nomor Unit</th>
+                        <th class="px-3 py-3.5 font-label text-label-md text-light-on-surface-variant">Kawasan &amp; Blok</th>
+                        <th class="px-3 py-3.5 font-label text-label-md text-light-on-surface-variant">Tipe Rumah</th>
+                        <th class="px-3 py-3.5 font-label text-label-md text-light-on-surface-variant">Tanggal Mulai</th>
+                        <th class="px-3 py-3.5 font-label text-label-md text-light-on-surface-variant">Durasi</th>
+                        <th class="px-3 py-3.5 font-label text-label-md text-light-on-surface-variant">Tanggal Selesai</th>
+                        <th class="px-3 py-3.5 font-label text-label-md text-light-on-surface-variant">Status Pembangunan</th>
+                        @if($isAdmin)
+                            <th class="px-3 py-3.5 font-label text-label-md text-light-on-surface-variant text-right">Aksi</th>
+                        @endif
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant">
+                    @foreach($units as $u)
+                        <tr class="hover:bg-light-surface-container-low/60">
+                            <td class="px-3 py-3.5 font-mono text-mono-md font-semibold text-light-primary">{{ $u['nomor_unit'] }}</td>
+                            <td class="px-3 py-3.5">
+                                <p class="font-title text-title-md text-light-on-surface">{{ $u['kawasan'] }}</p>
+                                <p class="font-body text-body-sm text-light-on-surface-variant">{{ $u['blok'] }}</p>
+                            </td>
+                            <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface">{{ $u['tipe_unit'] }}</td>
+                            <td class="px-3 py-3.5 font-mono text-mono-md text-light-on-surface-variant whitespace-nowrap">{{ $u['tanggal_mulai'] }}</td>
+                            <td class="px-3 py-3.5 font-mono text-mono-md text-light-on-surface tabular-nums">{{ $u['durasi_minggu'] }} Minggu</td>
+                            <td class="px-3 py-3.5 font-mono text-mono-md text-light-on-surface-variant whitespace-nowrap">{{ $u['tanggal_selesai'] }}</td>
+                            <td class="px-3 py-3.5">
+                                @if($u['status_pembangunan'] === 'berjalan')
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">Berjalan</span>
+                                @elseif($u['status_pembangunan'] === 'selesai')
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Selesai</span>
+                                @else
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Belum Mulai</span>
+                                @endif
+                            </td>
+                            @if($isAdmin)
+                                <td class="px-3 py-3.5 text-right whitespace-nowrap">
+                                    <button type="button" onclick="window.showToast('error', 'Hapus Unit', 'Simulasi penghapusan unit {{ $u['nomor_unit'] }}.')"
+                                            class="px-3 py-1.5 rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container font-label text-label-sm">Hapus</button>
+                                </td>
+                            @endif
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </section>
 @endsection

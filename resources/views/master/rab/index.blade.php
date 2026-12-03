@@ -1,110 +1,99 @@
 @extends('layouts.app')
 
 @section('title', 'Standar RAB per Tipe Unit')
-@section('page_title', 'Standar RAB per Tipe Unit')
-@section('page_subtitle', 'Daftar standar kebutuhan material per 1 unit rumah sebagai acuan kontrol pemakaian')
+@section('breadcrumb_parent', 'Master Data')
+@section('breadcrumb_current', 'Standar RAB')
+@section('search_placeholder', 'Cari material RAB...')
 
 @section('content')
 @php $isAdmin = ($activeRole ?? session('ui_role', 'admin')) === 'admin'; @endphp
 
-<div class="medina-card overflow-hidden">
-    <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-            <select class="medina-select w-56">
-                <option value="">Semua Tipe Unit</option>
-                <option>Tipe 36/72</option>
-                <option>Tipe 45/90</option>
-                <option>Tipe 54/105</option>
-            </select>
-            <input type="text" placeholder="Cari material..." class="medina-input w-52">
+    <section class="flex flex-wrap items-start justify-between gap-gutter-md">
+        <div class="flex flex-col gap-1 max-w-2xl">
+            <h1 class="font-headline text-headline-lg text-light-on-surface">Standar RAB per Tipe Unit</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">Ketentuan jumlah standar kebutuhan material untuk pembangunan 1 unit rumah per tipe.</p>
         </div>
-
-        @if($isAdmin)
-            <button type="button" onclick="openMedinaModal('modalRab')" class="btn-medina-primary">
-                <iconify-icon icon="heroicons-outline:plus" class="text-base"></iconify-icon>
-                <span>Tambah Item Standar RAB</span>
-            </button>
-        @else
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
-                <iconify-icon icon="heroicons-outline:eye" class="text-sm"></iconify-icon>
+        @if(!$isAdmin)
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-sm text-light-on-surface-variant">
+                <span class="material-symbols-outlined text-title-md">visibility</span>
                 <span>Mode Pantau (Read-Only)</span>
             </span>
         @endif
-    </div>
+    </section>
 
-    <div class="overflow-x-auto">
-        <table class="medina-table">
-            <thead>
-                <tr>
-                    <th>Tipe Unit</th>
-                    <th>Kode Material</th>
-                    <th>Nama Material</th>
-                    <th class="text-right">Jumlah Standar RAB</th>
-                    <th>Satuan</th>
-                    @if($isAdmin)
-                        <th class="text-right">Aksi</th>
-                    @endif
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($rabItems as $r)
-                    <tr>
-                        <td class="font-bold text-slate-900">{{ $r['tipe_unit'] }}</td>
-                        <td class="font-mono-num font-semibold" style="color:#0B4DA2;">{{ $r['kode_material'] }}</td>
-                        <td class="text-slate-800">{{ $r['nama_material'] }}</td>
-                        <td class="text-right font-mono-num font-bold text-slate-900">{{ number_format($r['jumlah_standar'], 0, ',', '.') }}</td>
-                        <td class="text-slate-600">{{ $r['satuan'] }}</td>
-                        @if($isAdmin)
-                            <td class="text-right whitespace-nowrap">
-                                <div class="inline-flex items-center gap-1.5">
-                                    <button type="button" onclick="openMedinaModal('modalRab')" class="btn-medina-outline text-xs py-1 px-2.5">Edit</button>
-                                    <button type="button" onclick="alert('Mode UI Dummy: Item RAB dihapus.')" class="btn-medina-danger text-xs py-1 px-2.5">Hapus</button>
-                                </div>
-                            </td>
-                        @endif
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-</div>
-
-@if($isAdmin)
-<div id="modalRab" class="medina-modal-backdrop">
-    <div class="w-full max-w-md rounded-xl bg-white border border-slate-200 shadow-xl overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 class="text-base font-display font-bold text-slate-900">Tambah Item Standar RAB</h3>
-            <button type="button" onclick="closeMedinaModal('modalRab')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
-        </div>
-        <form onsubmit="event.preventDefault(); closeMedinaModal('modalRab'); alert('Mode UI Dummy: Item Standar RAB disimulasikan tersimpan.');" class="p-5 space-y-4">
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Tipe Unit</label>
-                <select class="medina-select" required>
-                    <option>Tipe 36/72</option>
-                    <option>Tipe 45/90</option>
-                    <option>Tipe 54/105</option>
+    @if($isAdmin)
+    <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden">
+        <header class="px-gutter-md py-gutter-md border-b border-light-outline-variant flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-primary text-title-lg">receipt_long</span>
+            <h2 class="font-title text-title-lg text-light-on-surface">Tambah Item Standar RAB</h2>
+        </header>
+        <form novalidate data-medina-validate data-toast-success="Item standar RAB berhasil ditambahkan." data-reset-on-submit class="p-gutter-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-start">
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface">Tipe Unit</span>
+                <select name="tipe_unit_id" data-required="Pilih tipe unit terlebih dahulu" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 pl-3 pr-8">
+                    <option value="">-- Pilih Tipe Unit --</option>
+                    <option value="1">Tipe 36/72</option>
+                    <option value="2">Tipe 45/90</option>
+                    <option value="3">Tipe 54/105</option>
                 </select>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Material</label>
-                <select class="medina-select" required>
-                    <option>Semen Portland 50kg (Zak)</option>
-                    <option>Besi Beton 10mm (Batang)</option>
-                    <option>Bata Ringan Hebel (m³)</option>
-                    <option>Pasir Cor (m³)</option>
-                    <option>Keramik Lantai 40x40 (Dus)</option>
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface">Material</span>
+                <select name="material_id" data-required="Pilih material terlebih dahulu" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 pl-3 pr-8">
+                    <option value="">-- Pilih Material --</option>
+                    <option value="1">Semen Portland 50kg (Zak)</option>
+                    <option value="2">Besi Beton 10mm (Batang)</option>
+                    <option value="3">Bata Ringan Hebel (m³)</option>
+                    <option value="4">Pasir Cor (m³)</option>
                 </select>
-            </div>
-            <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Standar per 1 Unit</label>
-                <input type="number" step="0.01" min="0.01" class="medina-input font-mono-num" placeholder="120" required>
-            </div>
-            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-                <button type="button" onclick="closeMedinaModal('modalRab')" class="btn-medina-outline">Batal</button>
-                <button type="submit" class="btn-medina-primary">Simpan</button>
+            </label>
+            <label class="flex flex-col gap-1">
+                <span class="font-label text-label-sm text-light-on-surface">Jumlah Standar RAB</span>
+                <input type="number" step="0.01" name="jumlah_standar" placeholder="120" data-required="Jumlah standar RAB harus diisi" data-min="0.01" data-min-message="Jumlah harus lebih dari 0" class="rounded border border-light-outline-variant bg-light-surface font-mono text-mono-md py-2 px-3">
+            </label>
+            <div class="pt-5">
+                <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-tertiary font-label text-label-md">
+                    <span class="material-symbols-outlined text-title-md">add</span>
+                    <span>Simpan RAB</span>
+                </button>
             </div>
         </form>
-    </div>
-</div>
-@endif
+    </section>
+    @endif
+
+    <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden">
+        <div class="w-full overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                    <tr>
+                        <th class="px-3 py-3.5 font-label text-label-md text-light-on-surface-variant">Tipe Unit</th>
+                        <th class="px-3 py-3.5 font-label text-label-md text-light-on-surface-variant">Kode Material</th>
+                        <th class="px-3 py-3.5 font-label text-label-md text-light-on-surface-variant">Nama Material</th>
+                        <th class="px-3 py-3.5 font-label text-label-md text-light-on-surface-variant text-right">Jumlah Standar RAB</th>
+                        <th class="px-3 py-3.5 font-label text-label-md text-light-on-surface-variant">Satuan</th>
+                        @if($isAdmin)
+                            <th class="px-3 py-3.5 font-label text-label-md text-light-on-surface-variant text-right">Aksi</th>
+                        @endif
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-light-outline-variant">
+                    @foreach($rabItems as $r)
+                        <tr class="hover:bg-light-surface-container-low/60">
+                            <td class="px-3 py-3.5 font-title text-title-md text-light-on-surface">{{ $r['tipe_unit'] }}</td>
+                            <td class="px-3 py-3.5 font-mono text-mono-md font-semibold text-light-primary">{{ $r['kode_material'] }}</td>
+                            <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface">{{ $r['nama_material'] }}</td>
+                            <td class="px-3 py-3.5 text-right font-mono text-mono-md font-semibold text-light-on-surface tabular-nums">{{ number_format($r['jumlah_standar'], 0, ',', '.') }}</td>
+                            <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface-variant">{{ $r['satuan'] }}</td>
+                            @if($isAdmin)
+                                <td class="px-3 py-3.5 text-right whitespace-nowrap">
+                                    <button type="button" onclick="window.showToast('error', 'Hapus Item RAB', 'Simulasi penghapusan item RAB {{ $r['nama_material'] }}.')"
+                                            class="px-3 py-1.5 rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container font-label text-label-sm">Hapus</button>
+                                </td>
+                            @endif
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </section>
 @endsection

@@ -132,9 +132,41 @@
         vertical-align: middle;
     }
 
-    /* Pastikan latar terang tetap terkunci meski CSS Dashcode dimuat */
+    /* Pastikan latar terang tetap terkunci */
     html.light body {
         background-color: #F8FAFC;
-        color: #0F172A;
+        color: #1E293B;
+    }
+
+    /* Animasi Toast Notifikasi Terpusat */
+    @keyframes toastCheckDraw {
+        0% { stroke-dasharray: 28; stroke-dashoffset: 28; }
+        100% { stroke-dasharray: 28; stroke-dashoffset: 0; }
+    }
+    @keyframes toastBounceIn {
+        0% { transform: scale(0.6); opacity: 0; }
+        60% { transform: scale(1.12); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes toastShakeX {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-5px); }
+        40% { transform: translateX(5px); }
+        60% { transform: translateX(-4px); }
+        80% { transform: translateX(4px); }
+    }
+    .toast-bounce-in {
+        animation: toastBounceIn 360ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+    .toast-check-path {
+        stroke-dasharray: 28;
+        stroke-dashoffset: 28;
+        animation: toastCheckDraw 380ms ease-out 100ms forwards;
+    }
+    .toast-shake-x {
+        animation: toastShakeX 420ms ease-in-out;
     }
 </style>
+
+{{-- Alpine.js untuk komponen toast & interaksi ringan --}}
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>

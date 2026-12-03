@@ -25,6 +25,7 @@
         </div>
     </div>
 
+    @include('layouts.alert')
     @include('layouts.script')
 </body>
 </html>
