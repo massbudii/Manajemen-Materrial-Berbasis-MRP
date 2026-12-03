@@ -1,0 +1,296 @@
+/* ==========================================================================
+   PT. Medina Aqsa Arthatama — Design System & Envato Dashcode Light Override
+   Adapted from referensi_stich/medina_aqsa_arthatama_design_system.md
+   Primary Brand : Biru Royal (#0B4DA2)
+   Critical/Alert: Merah Marun (#9B1B20)
+   Success/Safe  : Hijau (#15803D / #DCFCE7)
+   Surface       : Light Mode Only (#F8FAFC / #FFFFFF)
+   ========================================================================== */
+
+:root {
+    --medina-primary: #0B4DA2;
+    --medina-primary-hover: #083B7E;
+    --medina-primary-container: #D8E2FF;
+    --medina-primary-soft: #EDF3FF;
+    --medina-secondary: #9B1B20;
+    --medina-secondary-hover: #7D1519;
+    --medina-secondary-container: #FFDAD7;
+    --medina-success: #15803D;
+    --medina-success-container: #DCFCE7;
+    --medina-bg: #F8FAFC;
+    --medina-surface: #FFFFFF;
+    --medina-border: #CBD5E1;
+    --medina-border-soft: #E2E8F0;
+    --font-display: 'Wix Madefor Display', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'Red Hat Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Lock Light Mode & Disable Dashcode Dark Mode */
+html,
+body,
+body.dashcode-app {
+    background-color: var(--medina-bg) !important;
+    color: #0F172A !important;
+    font-family: var(--font-sans) !important;
+}
+
+h1, h2, h3, .font-display {
+    font-family: var(--font-display) !important;
+}
+
+.font-mono-num {
+    font-family: var(--font-mono) !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.content-wrapper,
+#content_wrapper {
+    background-color: var(--medina-bg) !important;
+    min-height: calc(100vh - 68px);
+}
+
+/* Sidebar — Clean White Surface (248px Dashcode / Stitch Corporate Style) */
+.sidebar-wrapper,
+.sidebar-wrapper .logo-segment,
+.sidebar-wrapper .sidebar-menus {
+    background-color: var(--medina-surface) !important;
+    border-right: 1px solid var(--medina-border-soft);
+}
+
+.sidebar-wrapper .logo-segment {
+    border-bottom: 1px solid #F1F5F9;
+    height: 68px;
+}
+
+.sidebar-menu-title {
+    color: #64748B !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 14px;
+    margin-bottom: 6px;
+}
+
+.sidebar-menu > li > a.navItem {
+    color: #334155 !important;
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 13.5px;
+    transition: all 120ms ease-out;
+    padding: 9px 12px;
+}
+
+.sidebar-menu > li > a.navItem:hover {
+    background-color: #F1F5F9 !important;
+    color: var(--medina-primary) !important;
+}
+
+.sidebar-menu > li > a.navItem.active,
+.sidebar-menu > li.active > a.navItem {
+    background-color: var(--medina-primary) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 2px 6px rgba(11, 77, 162, 0.2);
+}
+
+.sidebar-menu > li > a.navItem.active .nav-icon,
+.sidebar-menu > li.active > a.navItem .nav-icon {
+    color: #FFFFFF !important;
+}
+
+/* Header */
+.app-header {
+    background-color: var(--medina-surface) !important;
+    border-bottom: 1px solid var(--medina-border-soft);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+    height: 68px;
+}
+
+/* Stitch-style Tonal Cards */
+.medina-card {
+    background-color: var(--medina-surface);
+    border: 1px solid var(--medina-border-soft);
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* Buttons (8px radius, 120ms ease-out) */
+.btn-medina-primary {
+    background-color: var(--medina-primary);
+    color: #FFFFFF;
+    border: 1px solid var(--medina-primary);
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 8px 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background-color 120ms ease-out;
+    cursor: pointer;
+}
+.btn-medina-primary:hover {
+    background-color: var(--medina-primary-hover);
+    color: #FFFFFF;
+}
+
+.btn-medina-danger {
+    background-color: var(--medina-secondary);
+    color: #FFFFFF;
+    border: 1px solid var(--medina-secondary);
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 8px 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background-color 120ms ease-out;
+    cursor: pointer;
+}
+.btn-medina-danger:hover {
+    background-color: var(--medina-secondary-hover);
+    color: #FFFFFF;
+}
+
+.btn-medina-outline {
+    background-color: #FFFFFF;
+    color: #334155;
+    border: 1px solid var(--medina-border);
+    border-radius: 8px;
+    font-weight: 500;
+    font-size: 13.5px;
+    padding: 8px 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 120ms ease-out;
+    cursor: pointer;
+}
+.btn-medina-outline:hover {
+    border-color: var(--medina-primary);
+    color: var(--medina-primary);
+    background-color: var(--medina-primary-soft);
+}
+
+/* Inputs — Royal Blue Focus */
+.medina-input,
+.medina-select,
+.medina-textarea {
+    width: 100%;
+    background-color: #FFFFFF;
+    border: 1px solid var(--medina-border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13.5px;
+    color: #0F172A;
+    transition: border-color 120ms ease-out, box-shadow 120ms ease-out;
+}
+.medina-input:focus,
+.medina-select:focus,
+.medina-textarea:focus {
+    outline: none;
+    border-color: var(--medina-primary);
+    box-shadow: 0 0 0 3px rgba(11, 77, 162, 0.14);
+}
+
+/* Pill Badges (9999px) */
+.badge-wajib-order {
+    background-color: #9B1B20;
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.badge-stok-aman {
+    background-color: #DCFCE7;
+    color: #15803D;
+    font-weight: 600;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.badge-primary-soft {
+    background-color: #D8E2FF;
+    color: #0B4DA2;
+    font-weight: 600;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.badge-danger-soft {
+    background-color: #FFDAD7;
+    color: #9B1B20;
+    font-weight: 600;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+/* Tables */
+.medina-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+}
+.medina-table thead th {
+    background-color: #F8FAFC;
+    color: #475569;
+    font-weight: 600;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 12px 16px;
+    border-bottom: 1px solid #E2E8F0;
+    text-align: left;
+    white-space: nowrap;
+}
+.medina-table tbody td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #F1F5F9;
+    color: #1E293B;
+    vertical-align: middle;
+}
+.medina-table tbody tr:hover {
+    background-color: #F8FAFC;
+}
+
+/* Modal Backdrop */
+.medina-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+    z-index: 1050;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+}
+.medina-modal-backdrop.is-open {
+    display: flex;
+}
