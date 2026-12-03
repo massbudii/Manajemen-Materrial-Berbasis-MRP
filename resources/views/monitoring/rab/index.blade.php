@@ -17,6 +17,12 @@
         </span>
     </section>
 
+    <!-- Banner Petunjuk -->
+    <div class="rounded-md bg-[#EDF3FF] border-l-4 border-[#0B4DA2] px-4 py-3 text-xs text-slate-700 leading-relaxed">
+        <strong class="text-slate-900">Cara membaca halaman ini:</strong>
+        Tabel ini menampilkan angka faktual <strong>Standar RAB</strong>, <strong>Total Terpakai</strong>, dan <strong>Sisa Kuota RAB</strong> pada setiap unit rumah. Gunakan filter kawasan atau unit di bawah untuk menyaring data.
+    </div>
+
     <!-- Baris Filter -->
     <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md flex flex-wrap items-center gap-gutter-md">
         <select aria-label="Filter Kawasan" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 pl-3 pr-8">
@@ -33,7 +39,22 @@
     </section>
 
     <!-- Tabel Faktual Monitoring RAB -->
-    <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden">
+    <section data-medina-datatable class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden">
+        <div class="px-gutter-md py-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div>
+                <h2 class="font-title text-title-lg text-light-on-surface">Daftar Realisasi RAB per Unit</h2>
+                <p data-dt-count class="font-body text-body-sm text-light-on-surface-variant">{{ count($monitoringRab) }} data ditemukan</p>
+            </div>
+            <label class="flex items-center gap-2 font-body text-body-sm text-light-on-surface-variant">
+                <span>Tampilkan</span>
+                <select data-dt-perpage class="rounded border border-light-outline-variant bg-light-surface font-mono text-mono-md py-1 pl-2.5 pr-7 text-light-on-surface">
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                </select>
+                <span>data</span>
+            </label>
+        </div>
         <div class="w-full overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
@@ -67,6 +88,10 @@
                     @endforeach
                 </tbody>
             </table>
+        </div>
+        <div class="px-gutter-md py-3 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-2">
+            <span data-dt-info class="font-body text-body-sm text-light-on-surface-variant"></span>
+            <div data-dt-pager class="flex items-center gap-1.5"></div>
         </div>
     </section>
 @endsection

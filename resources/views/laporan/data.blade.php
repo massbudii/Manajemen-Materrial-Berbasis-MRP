@@ -18,6 +18,12 @@
         </a>
     </section>
 
+    <!-- Banner Petunjuk -->
+    <div class="rounded-md bg-[#EDF3FF] border-l-4 border-[#0B4DA2] px-4 py-3 text-xs text-slate-700 leading-relaxed">
+        <strong class="text-slate-900">Cara membaca halaman ini:</strong>
+        Pilih kawasan dan rentang tanggal untuk melihat rekapitulasi mutasi material masuk, terpakai, serta posisi <strong>Stok Kawasan</strong> akhir periode.
+    </div>
+
     <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md">
         <form novalidate class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md items-end">
             <label class="flex flex-col gap-1">
@@ -42,7 +48,22 @@
         </form>
     </section>
 
-    <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden">
+    <section data-medina-datatable class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-sm overflow-hidden">
+        <div class="px-gutter-md py-gutter-md border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div>
+                <h2 class="font-title text-title-lg text-light-on-surface">Rekap Mutasi &amp; Stok Kawasan</h2>
+                <p data-dt-count class="font-body text-body-sm text-light-on-surface-variant">{{ count($rekapLaporan) }} data ditemukan</p>
+            </div>
+            <label class="flex items-center gap-2 font-body text-body-sm text-light-on-surface-variant">
+                <span>Tampilkan</span>
+                <select data-dt-perpage class="rounded border border-light-outline-variant bg-light-surface font-mono text-mono-md py-1 pl-2.5 pr-7 text-light-on-surface">
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                </select>
+                <span>data</span>
+            </label>
+        </div>
         <div class="w-full overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
@@ -78,6 +99,10 @@
                     @endforeach
                 </tbody>
             </table>
+        </div>
+        <div class="px-gutter-md py-3 border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-2">
+            <span data-dt-info class="font-body text-body-sm text-light-on-surface-variant"></span>
+            <div data-dt-pager class="flex items-center gap-1.5"></div>
         </div>
     </section>
 @endsection

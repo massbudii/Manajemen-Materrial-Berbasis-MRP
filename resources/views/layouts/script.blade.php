@@ -88,7 +88,19 @@
                 if (typeof window.showToast === 'function') {
                     window.showToast('success', 'Berhasil', toastMsg);
                 }
-                if (form.hasAttribute('data-reset-on-submit')) {
+
+                // Reset form input massal kembali ke 1 baris awal setelah disimpan
+                var bulkTbody = form.querySelector('#mat-bulk-rows, #rab-bulk-rows, #masuk-bulk-rows, #bulk-usage-rows');
+                if (bulkTbody) {
+                    while (bulkTbody.children.length > 1) {
+                        bulkTbody.removeChild(bulkTbody.lastElementChild);
+                    }
+                    form.reset();
+                    var firstRowNum = bulkTbody.querySelector('.row-num');
+                    if (firstRowNum) firstRowNum.textContent = '1';
+                    var counter = form.closest('section') && form.closest('section').querySelector('[id$="-bulk-counter"]');
+                    if (counter) counter.textContent = '1 / 10 Item';
+                } else if (form.hasAttribute('data-reset-on-submit')) {
                     form.reset();
                 }
             }
@@ -103,6 +115,87 @@
                 }
             });
         });
+
+        // Reusable DataTable per 10 baris untuk seluruh tabel aplikasi
+        function initMedinaDataTables() {
+            document.querySelectorAll('[data-medina-datatable]').forEach(function (section) {
+                var tbody = section.querySelector('tbody');
+                var perPageSelect = section.querySelector('[data-dt-perpage]');
+                var infoEl = section.querySelector('[data-dt-info]');
+                var countEl = section.querySelector('[data-dt-count]');
+                var pagerEl = section.querySelector('[data-dt-pager]');
+                if (!tbody) return;
+
+                var state = { page: 1, perPage: perPageSelect ? parseInt(perPageSelect.value, 10) || 10 : 10 };
+
+                function render() {
+                    var rows = Array.prototype.slice.call(tbody.querySelectorAll('tr')).filter(function (r) {
+                        return !r.hasAttribute('data-dt-filtered-out');
+                    });
+                    var total = rows.length;
+                    var totalPages = Math.max(1, Math.ceil(total / state.perPage));
+                    if (state.page > totalPages) state.page = totalPages;
+                    var start = (state.page - 1) * state.perPage;
+                    var end = start + state.perPage;
+
+                    Array.prototype.slice.call(tbody.querySelectorAll('tr')).forEach(function (r) {
+                        r.classList.add('hidden');
+                    });
+                    rows.forEach(function (r, idx) {
+                        if (idx >= start && idx < end) r.classList.remove('hidden');
+                    });
+
+                    if (countEl) countEl.textContent = total + ' data ditemukan';
+                    if (infoEl) {
+                        var showFrom = total === 0 ? 0 : start + 1;
+                        var showTo = Math.min(end, total);
+                        infoEl.textContent = 'Menampilkan ' + showFrom + '–' + showTo + ' dari ' + total + ' data';
+                    }
+                    if (pagerEl) {
+                        pagerEl.innerHTML = '';
+                        var prevBtn = document.createElement('button');
+                        prevBtn.type = 'button';
+                        prevBtn.textContent = 'Sebelumnya';
+                        prevBtn.disabled = state.page <= 1;
+                        prevBtn.className = 'px-3 py-1.5 rounded border border-light-outline-variant font-label text-label-sm ' + (state.page <= 1 ? 'text-light-outline opacity-50 cursor-not-allowed' : 'text-light-on-surface hover:bg-light-surface-container-low');
+                        prevBtn.onclick = function () { if (state.page > 1) { state.page--; render(); } };
+                        pagerEl.appendChild(prevBtn);
+
+                        for (var p = 1; p <= totalPages; p++) {
+                            (function (pageNum) {
+                                var btn = document.createElement('button');
+                                btn.type = 'button';
+                                btn.textContent = pageNum;
+                                btn.className = 'w-8 h-8 rounded font-label text-label-sm ' + (pageNum === state.page ? 'bg-light-primary text-light-on-primary' : 'border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low');
+                                btn.onclick = function () { state.page = pageNum; render(); };
+                                pagerEl.appendChild(btn);
+                            })(p);
+                        }
+
+                        var nextBtn = document.createElement('button');
+                        nextBtn.type = 'button';
+                        nextBtn.textContent = 'Berikutnya';
+                        nextBtn.disabled = state.page >= totalPages;
+                        nextBtn.className = 'px-3 py-1.5 rounded border border-light-outline-variant font-label text-label-sm ' + (state.page >= totalPages ? 'text-light-outline opacity-50 cursor-not-allowed' : 'text-light-on-surface hover:bg-light-surface-container-low');
+                        nextBtn.onclick = function () { if (state.page < totalPages) { state.page++; render(); } };
+                        pagerEl.appendChild(nextBtn);
+                    }
+                }
+
+                if (perPageSelect) {
+                    perPageSelect.addEventListener('change', function () {
+                        state.perPage = parseInt(perPageSelect.value, 10) || 10;
+                        state.page = 1;
+                        render();
+                    });
+                }
+
+                section._dtRender = render;
+                render();
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', initMedinaDataTables);
     })();
 </script>
 
