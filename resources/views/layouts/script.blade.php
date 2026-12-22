@@ -20,6 +20,96 @@
             field.insertAdjacentElement('afterend', p);
         }
 
+        window.clearMedinaFormErrors = function (form) {
+            if (!form) return;
+            form.querySelectorAll('[data-required], [data-pattern], [data-min]').forEach(function (field) {
+                clearFieldError(field);
+            });
+            form.querySelectorAll('.medina-field-error').forEach(function (el) { el.remove(); });
+        };
+
+        window.openMedinaModal = function (id) {
+            var modal = document.getElementById(id);
+            if (!modal) return;
+            var form = modal.querySelector('form');
+            if (form) window.clearMedinaFormErrors(form);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.classList.add('overflow-hidden');
+            var firstInput = modal.querySelector('input:not([type="hidden"]), select, textarea');
+            if (firstInput) setTimeout(function () { firstInput.focus(); }, 30);
+        };
+
+        window.closeMedinaModal = function (id) {
+            var modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (!document.querySelector('[data-medina-modal].flex')) {
+                document.body.classList.remove('overflow-hidden');
+            }
+        };
+
+        // Tutup modal saat klik backdrop atau tekan Escape
+        document.addEventListener('click', function (e) {
+            if (e.target && e.target.hasAttribute('data-medina-modal')) {
+                window.closeMedinaModal(e.target.id);
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                var openModals = document.querySelectorAll('[data-medina-modal].flex');
+                if (openModals.length) {
+                    window.closeMedinaModal(openModals[openModals.length - 1].id);
+                }
+            }
+        });
+
+        // Helper tanggal & angka format Indonesia
+        var BULAN_INDO = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+        window.medinaParseIndoDate = function (str) {
+            if (!str) return '';
+            var s = String(str).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+            var parts = s.split(/\s+/);
+            if (parts.length !== 3) return '';
+            var d = String(parseInt(parts[0], 10)).padStart(2, '0');
+            var mIdx = BULAN_INDO.findIndex(function (b) { return b.toLowerCase() === parts[1].toLowerCase(); });
+            if (mIdx < 0) return '';
+            var m = String(mIdx + 1).padStart(2, '0');
+            return parts[2] + '-' + m + '-' + d;
+        };
+
+        window.medinaFormatIndoDate = function (iso) {
+            if (!iso) return '';
+            var parts = String(iso).split('-');
+            if (parts.length !== 3) return iso;
+            var d = String(parseInt(parts[2], 10)).padStart(2, '0');
+            var mIdx = parseInt(parts[1], 10) - 1;
+            if (mIdx < 0 || mIdx > 11) return iso;
+            return d + ' ' + BULAN_INDO[mIdx] + ' ' + parts[0];
+        };
+
+        window.medinaAddWeeks = function (iso, weeks) {
+            if (!iso || !weeks) return '';
+            var parts = String(iso).split('-');
+            if (parts.length !== 3) return '';
+            var dt = new Date(Date.UTC(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10)));
+            dt.setUTCDate(dt.getUTCDate() + (parseInt(weeks, 10) * 7));
+            var y = dt.getUTCFullYear();
+            var m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+            var d = String(dt.getUTCDate()).padStart(2, '0');
+            return y + '-' + m + '-' + d;
+        };
+
+        window.medinaFormatNumber = function (num) {
+            var n = parseFloat(num);
+            if (isNaN(n)) return '0';
+            return new Intl.NumberFormat('id-ID').format(n);
+        };
+
         window.validateMedinaForm = function (form) {
             var valid = true;
             var firstInvalid = null;

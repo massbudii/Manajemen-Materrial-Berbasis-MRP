@@ -85,13 +85,17 @@
                         @endif
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-light-outline-variant">
+                <tbody id="supplier-table-tbody" class="divide-y divide-light-outline-variant">
                     @foreach($suppliers as $s)
-                        <tr class="hover:bg-light-surface-container-low/60">
-                            <td class="px-3 py-3.5 font-title text-title-md text-light-on-surface">{{ $s['nama_supplier'] }}</td>
-                            <td class="px-3 py-3.5 font-mono text-mono-md text-light-on-surface whitespace-nowrap">{{ $s['no_hp'] }}</td>
-                            <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface-variant">{{ $s['alamat_supplier'] }}</td>
-                            <td class="px-3 py-3.5">
+                        <tr class="supplier-row hover:bg-light-surface-container-low/60"
+                            data-nama="{{ $s['nama_supplier'] }}"
+                            data-hp="{{ $s['no_hp'] }}"
+                            data-alamat="{{ $s['alamat_supplier'] }}"
+                            data-status="{{ $s['status'] }}">
+                            <td class="supplier-nama px-3 py-3.5 font-title text-title-md text-light-on-surface">{{ $s['nama_supplier'] }}</td>
+                            <td class="supplier-hp px-3 py-3.5 font-mono text-mono-md text-light-on-surface whitespace-nowrap">{{ $s['no_hp'] }}</td>
+                            <td class="supplier-alamat px-3 py-3.5 font-body text-body-md text-light-on-surface-variant">{{ $s['alamat_supplier'] }}</td>
+                            <td class="supplier-status-cell px-3 py-3.5">
                                 @if($s['status'] === 'aktif')
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Aktif</span>
                                 @else
@@ -101,11 +105,14 @@
                             @if($isAdmin)
                                 <td class="px-3 py-3.5 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
-                                        <button type="button" onclick="window.showToast('success', 'Status Diperbarui', 'Status supplier {{ $s['nama_supplier'] }} berhasil diubah.')"
-                                                class="px-3 py-1.5 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-sm">
+                                        <button type="button" class="btn-edit-supplier inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-primary text-light-primary hover:bg-light-primary-container font-label text-label-sm">
+                                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+                                            <span>Edit</span>
+                                        </button>
+                                        <button type="button" class="btn-toggle-supplier px-3 py-1.5 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-sm">
                                             {{ $s['status'] === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' }}
                                         </button>
-                                        <button type="button" onclick="window.showToast('error', 'Hapus Supplier', 'Simulasi penghapusan {{ $s['nama_supplier'] }}.')"
+                                        <button type="button" onclick="window.showToast('error', 'Hapus Supplier', 'Simulasi penghapusan supplier.')"
                                                 class="px-3 py-1.5 rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container font-label text-label-sm">Hapus</button>
                                     </div>
                                 </td>
@@ -120,4 +127,121 @@
             <div data-dt-pager class="flex items-center gap-1.5"></div>
         </div>
     </section>
+
+    @if($isAdmin)
+    <!-- Modal Edit Supplier -->
+    <div id="modal-edit-supplier" data-medina-modal class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+        <div class="w-full max-w-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-xl overflow-hidden">
+            <header class="px-gutter-md py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+                <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-light-primary text-title-lg" aria-hidden="true">local_shipping</span>
+                    <h3 class="font-title text-title-lg text-light-on-surface">Edit Data Supplier</h3>
+                </div>
+                <button type="button" onclick="window.closeMedinaModal('modal-edit-supplier')" class="text-light-outline hover:text-light-on-surface">
+                    <span class="material-symbols-outlined text-title-lg">close</span>
+                </button>
+            </header>
+            <form id="form-edit-supplier" novalidate class="p-gutter-md flex flex-col gap-gutter-md">
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm text-light-on-surface">Nama Supplier</span>
+                    <input id="edit-supplier-nama" type="text" data-required="Nama supplier wajib diisi" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 px-3">
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-sm text-light-on-surface">No. HP (Terenkripsi)</span>
+                        <input id="edit-supplier-hp" type="text" data-required="Nomor HP supplier wajib diisi" class="rounded border border-light-outline-variant bg-light-surface font-mono text-mono-md py-2 px-3">
+                    </label>
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-sm text-light-on-surface">Status</span>
+                        <select id="edit-supplier-status" data-required="Pilih status supplier" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 pl-3 pr-8">
+                            <option value="aktif">Aktif</option>
+                            <option value="nonaktif">Nonaktif</option>
+                        </select>
+                    </label>
+                </div>
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm text-light-on-surface">Alamat Supplier (Terenkripsi)</span>
+                    <textarea id="edit-supplier-alamat" rows="2" data-required="Alamat supplier wajib diisi" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 px-3"></textarea>
+                </label>
+                <div class="flex justify-end gap-2 pt-3 border-t border-light-outline-variant">
+                    <button type="button" onclick="window.closeMedinaModal('modal-edit-supplier')" class="px-4 py-2 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md">Batal</button>
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-tertiary font-label text-label-md">
+                        <span class="material-symbols-outlined text-title-md">save</span>
+                        <span>Simpan Perubahan</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    @endif
 @endsection
+
+@if($isAdmin)
+@push('scripts')
+<script>
+    (function () {
+        var tbody = document.getElementById('supplier-table-tbody');
+        var form = document.getElementById('form-edit-supplier');
+        var activeRow = null;
+
+        function applySupplierStatus(row, status) {
+            row.setAttribute('data-status', status);
+            var cell = row.querySelector('.supplier-status-cell');
+            var toggleBtn = row.querySelector('.btn-toggle-supplier');
+            var badge = document.createElement('span');
+            if (status === 'aktif') {
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm';
+                badge.textContent = 'Aktif';
+                if (toggleBtn) toggleBtn.textContent = 'Nonaktifkan';
+            } else {
+                badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm';
+                badge.textContent = 'Nonaktif';
+                if (toggleBtn) toggleBtn.textContent = 'Aktifkan';
+            }
+            cell.innerHTML = '';
+            cell.appendChild(badge);
+        }
+
+        tbody.addEventListener('click', function (e) {
+            var editBtn = e.target.closest('.btn-edit-supplier');
+            if (editBtn) {
+                activeRow = editBtn.closest('.supplier-row');
+                document.getElementById('edit-supplier-nama').value = activeRow.getAttribute('data-nama') || '';
+                document.getElementById('edit-supplier-hp').value = activeRow.getAttribute('data-hp') || '';
+                document.getElementById('edit-supplier-alamat').value = activeRow.getAttribute('data-alamat') || '';
+                document.getElementById('edit-supplier-status').value = activeRow.getAttribute('data-status') || 'aktif';
+                window.openMedinaModal('modal-edit-supplier');
+                return;
+            }
+            var toggleBtn = e.target.closest('.btn-toggle-supplier');
+            if (toggleBtn) {
+                var row = toggleBtn.closest('.supplier-row');
+                var nextStatus = row.getAttribute('data-status') === 'aktif' ? 'nonaktif' : 'aktif';
+                applySupplierStatus(row, nextStatus);
+                window.showToast('success', 'Status Diperbarui', 'Status supplier ' + row.getAttribute('data-nama') + ' diubah menjadi ' + (nextStatus === 'aktif' ? 'Aktif' : 'Nonaktif') + '.');
+            }
+        });
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!window.validateMedinaForm(form) || !activeRow) return;
+            var nama = document.getElementById('edit-supplier-nama').value.trim();
+            var hp = document.getElementById('edit-supplier-hp').value.trim();
+            var alamat = document.getElementById('edit-supplier-alamat').value.trim();
+            var status = document.getElementById('edit-supplier-status').value;
+
+            activeRow.setAttribute('data-nama', nama);
+            activeRow.setAttribute('data-hp', hp);
+            activeRow.setAttribute('data-alamat', alamat);
+            activeRow.querySelector('.supplier-nama').textContent = nama;
+            activeRow.querySelector('.supplier-hp').textContent = hp;
+            activeRow.querySelector('.supplier-alamat').textContent = alamat;
+            applySupplierStatus(activeRow, status);
+
+            window.closeMedinaModal('modal-edit-supplier');
+            window.showToast('success', 'Perubahan Disimpan', 'Data supplier ' + nama + ' berhasil diperbarui.');
+        });
+    })();
+</script>
+@endpush
+@endif

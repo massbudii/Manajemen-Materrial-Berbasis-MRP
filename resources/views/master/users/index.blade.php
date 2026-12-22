@@ -166,17 +166,22 @@
                                 default => 'bg-light-surface-container-low border border-light-outline-variant text-light-on-surface',
                             };
                         @endphp
-                        <tr class="user-row hover:bg-light-surface-container-low/60" data-role="{{ $roleLabel }}" data-status="{{ $statusLabel }}">
+                        <tr class="user-row hover:bg-light-surface-container-low/60"
+                            data-id="{{ $u['id'] }}"
+                            data-name="{{ $u['name'] }}"
+                            data-email="{{ $u['email'] }}"
+                            data-role="{{ $roleLabel }}"
+                            data-status="{{ $statusLabel }}">
                             <td class="px-3 py-3.5">
                                 <div class="flex items-center gap-gutter-sm">
-                                    <div class="w-9 h-9 rounded-full {{ $statusLabel === 'Aktif' ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-low text-light-on-surface-variant' }} flex items-center justify-center font-label text-label-sm shrink-0">{{ $u['initials'] }}</div>
+                                    <div class="user-avatar w-9 h-9 rounded-full {{ $statusLabel === 'Aktif' ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-low text-light-on-surface-variant' }} flex items-center justify-center font-label text-label-sm shrink-0">{{ $u['initials'] }}</div>
                                     <div class="flex flex-col">
-                                        <span class="font-title text-title-md text-light-on-surface">{{ $u['name'] }}</span>
-                                        <span class="font-body text-body-sm text-light-on-surface-variant">{{ $u['email'] }}</span>
+                                        <span class="user-name font-title text-title-md text-light-on-surface">{{ $u['name'] }}</span>
+                                        <span class="user-email font-body text-body-sm text-light-on-surface-variant">{{ $u['email'] }}</span>
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-3 py-3.5">
+                            <td class="user-role-cell px-3 py-3.5">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full {{ $roleBadge }} font-label text-label-sm whitespace-nowrap">{{ $roleLabel }}</span>
                             </td>
                             <td class="px-3 py-3.5 user-status-cell">
@@ -186,17 +191,25 @@
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm whitespace-nowrap">Nonaktif</span>
                                 @endif
                             </td>
-                            <td class="px-3 py-3.5 text-right">
+                            <td class="px-3 py-3.5 text-right whitespace-nowrap">
                                 @if($u['id'] === 1)
                                     {{-- Proteksi Admin Utama: tidak dapat diedit, dinonaktifkan, maupun dihapus --}}
                                     <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm whitespace-nowrap">
                                         <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
                                         Admin Utama
                                     </span>
-                                @elseif($statusLabel === 'Aktif')
-                                    <button type="button" class="btn-toggle-user px-3 py-1.5 rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container font-label text-label-sm whitespace-nowrap">Nonaktifkan Akun</button>
                                 @else
-                                    <button type="button" class="btn-toggle-user px-3 py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-tertiary font-label text-label-sm whitespace-nowrap">Aktifkan Akun</button>
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <button type="button" class="btn-edit-user inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-primary text-light-primary hover:bg-light-primary-container font-label text-label-sm">
+                                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+                                            <span>Edit</span>
+                                        </button>
+                                        @if($statusLabel === 'Aktif')
+                                            <button type="button" class="btn-toggle-user px-3 py-1.5 rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container font-label text-label-sm whitespace-nowrap">Nonaktifkan Akun</button>
+                                        @else
+                                            <button type="button" class="btn-toggle-user px-3 py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-tertiary font-label text-label-sm whitespace-nowrap">Aktifkan Akun</button>
+                                        @endif
+                                    </div>
                                 @endif
                             </td>
                         </tr>
@@ -209,6 +222,62 @@
             <div data-dt-pager class="flex items-center gap-1.5"></div>
         </div>
     </section>
+
+    <!-- Modal Edit User (Khusus Admin, tidak berlaku untuk id === 1) -->
+    <div id="modal-edit-user" data-medina-modal class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+        <div class="w-full max-w-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-xl overflow-hidden">
+            <header class="px-gutter-md py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+                <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-light-primary text-title-lg" aria-hidden="true">manage_accounts</span>
+                    <h3 class="font-title text-title-lg text-light-on-surface">Edit Akun Pengguna</h3>
+                </div>
+                <button type="button" onclick="window.closeMedinaModal('modal-edit-user')" class="text-light-outline hover:text-light-on-surface">
+                    <span class="material-symbols-outlined text-title-lg">close</span>
+                </button>
+            </header>
+            <form id="form-edit-user" novalidate class="p-gutter-md flex flex-col gap-gutter-md">
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm text-light-on-surface">Nama Lengkap</span>
+                    <input id="edit-user-name" type="text" data-required="Nama lengkap wajib diisi" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 px-3">
+                </label>
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm text-light-on-surface">Alamat Email</span>
+                    <input id="edit-user-email" type="email" data-required="Alamat email wajib diisi" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 px-3">
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-sm text-light-on-surface">Peran Akun</span>
+                        <select id="edit-user-role" data-required="Pilih peran akun" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 pl-3 pr-8">
+                            <option value="Admin">Admin</option>
+                            <option value="Mandor">Mandor</option>
+                            <option value="Owner">Owner</option>
+                        </select>
+                    </label>
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-sm text-light-on-surface">Status Akun</span>
+                        <select id="edit-user-status" data-required="Pilih status akun" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 pl-3 pr-8">
+                            <option value="Aktif">Aktif</option>
+                            <option value="Nonaktif">Nonaktif</option>
+                        </select>
+                    </label>
+                </div>
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm text-light-on-surface">Kata Sandi Baru (Opsional)</span>
+                    <input id="edit-user-password" type="password" placeholder="Kosongkan jika tidak ingin mengubah kata sandi"
+                           data-pattern="^[A-Z](?=.*[0-9]).+$"
+                           data-pattern-message="Kata sandi harus diawali huruf kapital dan mengandung minimal 1 angka"
+                           class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 px-3">
+                </label>
+                <div class="flex justify-end gap-2 pt-3 border-t border-light-outline-variant">
+                    <button type="button" onclick="window.closeMedinaModal('modal-edit-user')" class="px-4 py-2 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md">Batal</button>
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-tertiary font-label text-label-md">
+                        <span class="material-symbols-outlined text-title-md">save</span>
+                        <span>Simpan Perubahan</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
@@ -261,10 +330,32 @@
         roleFilter.addEventListener('change', applyFilters);
         if (searchInput) searchInput.addEventListener('input', applyFilters);
 
+        var editUserForm = document.getElementById('form-edit-user');
+        var activeUserRow = null;
+        var nextUserId = 100;
+
         tbody.addEventListener('click', function (e) {
+            var editBtn = e.target.closest('.btn-edit-user');
+            if (editBtn) {
+                var rowToEdit = editBtn.closest('.user-row');
+                if (!rowToEdit || rowToEdit.getAttribute('data-id') === '1') {
+                    window.showToast('error', 'Akses Ditolak', 'Akun Admin Utama (ID #1) tidak dapat diedit.');
+                    return;
+                }
+                activeUserRow = rowToEdit;
+                document.getElementById('edit-user-name').value = activeUserRow.getAttribute('data-name') || '';
+                document.getElementById('edit-user-email').value = activeUserRow.getAttribute('data-email') || '';
+                document.getElementById('edit-user-role').value = activeUserRow.getAttribute('data-role') || 'Mandor';
+                document.getElementById('edit-user-status').value = activeUserRow.getAttribute('data-status') || 'Aktif';
+                document.getElementById('edit-user-password').value = '';
+                window.openMedinaModal('modal-edit-user');
+                return;
+            }
+
             var btn = e.target.closest('.btn-toggle-user');
             if (!btn) return;
             var row = btn.closest('.user-row');
+            if (row.getAttribute('data-id') === '1') return;
             var statusCell = row.querySelector('.user-status-cell');
 
             if (row.getAttribute('data-status') === 'Aktif') {
@@ -272,7 +363,7 @@
                 if (row.getAttribute('data-role') === 'Admin') {
                     var activeAdmins = document.querySelectorAll('.user-row[data-role="Admin"][data-status="Aktif"]').length;
                     if (activeAdmins <= 1) {
-                        alert('Minimal 1 akun Admin harus tetap berstatus aktif.');
+                        window.showToast('error', 'Tidak Dapat Dinonaktifkan', 'Minimal 1 akun Admin harus tetap berstatus aktif.');
                         return;
                     }
                 }
@@ -288,6 +379,68 @@
             }
             updateKpi();
             applyFilters();
+        });
+
+        editUserForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!window.validateMedinaForm(editUserForm) || !activeUserRow) return;
+            if (activeUserRow.getAttribute('data-id') === '1') return;
+
+            var name = document.getElementById('edit-user-name').value.trim();
+            var email = document.getElementById('edit-user-email').value.trim();
+            var newRole = document.getElementById('edit-user-role').value;
+            var newStatus = document.getElementById('edit-user-status').value;
+            var oldRole = activeUserRow.getAttribute('data-role');
+            var oldStatus = activeUserRow.getAttribute('data-status');
+
+            // Proteksi minimal 1 akun Admin aktif
+            if (oldRole === 'Admin' && oldStatus === 'Aktif' && (newRole !== 'Admin' || newStatus !== 'Aktif')) {
+                var activeAdmins = document.querySelectorAll('.user-row[data-role="Admin"][data-status="Aktif"]').length;
+                if (activeAdmins <= 1) {
+                    window.showToast('error', 'Perubahan Ditolak', 'Minimal 1 akun Admin harus tetap berstatus aktif.');
+                    return;
+                }
+            }
+
+            var initials = name.split(/\s+/).slice(0, 2).map(function (w) { return w[0].toUpperCase(); }).join('') || 'U';
+            var roleBadgeClass = newRole === 'Owner'
+                ? 'bg-light-primary-container text-light-on-primary-container'
+                : newRole === 'Mandor'
+                    ? 'bg-warning-container text-on-warning-container'
+                    : 'bg-light-surface-container-low border border-light-outline-variant text-light-on-surface';
+
+            activeUserRow.setAttribute('data-name', name);
+            activeUserRow.setAttribute('data-email', email);
+            activeUserRow.setAttribute('data-role', newRole);
+            activeUserRow.setAttribute('data-status', newStatus);
+
+            var avatarEl = activeUserRow.querySelector('.user-avatar');
+            if (avatarEl) {
+                avatarEl.textContent = initials;
+                avatarEl.className = 'user-avatar w-9 h-9 rounded-full ' + (newStatus === 'Aktif' ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-low text-light-on-surface-variant') + ' flex items-center justify-center font-label text-label-sm shrink-0';
+            }
+            activeUserRow.querySelector('.user-name').textContent = name;
+            activeUserRow.querySelector('.user-email').textContent = email;
+
+            var roleCell = activeUserRow.querySelector('.user-role-cell');
+            var rBadge = document.createElement('span');
+            rBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full ' + roleBadgeClass + ' font-label text-label-sm whitespace-nowrap';
+            rBadge.textContent = newRole;
+            roleCell.innerHTML = '';
+            roleCell.appendChild(rBadge);
+
+            var statusCell = activeUserRow.querySelector('.user-status-cell');
+            statusCell.innerHTML = newStatus === 'Aktif' ? badgeAktif : badgeNonaktif;
+            var toggleBtn = activeUserRow.querySelector('.btn-toggle-user');
+            if (toggleBtn) {
+                toggleBtn.textContent = newStatus === 'Aktif' ? 'Nonaktifkan Akun' : 'Aktifkan Akun';
+                toggleBtn.className = newStatus === 'Aktif' ? btnNonaktifkan : btnAktifkan;
+            }
+
+            updateKpi();
+            applyFilters();
+            window.closeMedinaModal('modal-edit-user');
+            window.showToast('success', 'Perubahan Disimpan', 'Data akun ' + name + ' berhasil diperbarui.');
         });
 
         var createForm = document.getElementById('create-user-form');
@@ -310,13 +463,21 @@
 
             var tr = document.createElement('tr');
             tr.className = 'user-row hover:bg-light-surface-container-low/60';
+            tr.setAttribute('data-id', String(nextUserId++));
+            tr.setAttribute('data-name', name);
+            tr.setAttribute('data-email', email);
             tr.setAttribute('data-role', role);
             tr.setAttribute('data-status', status);
             tr.innerHTML =
-                '<td class="px-3 py-3.5"><div class="flex items-center gap-gutter-sm"><div class="w-9 h-9 rounded-full ' + (isAktif ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-low text-light-on-surface-variant') + ' flex items-center justify-center font-label text-label-sm shrink-0">' + initials + '</div><div class="flex flex-col"><span class="font-title text-title-md text-light-on-surface">' + name + '</span><span class="font-body text-body-sm text-light-on-surface-variant">' + email + '</span></div></div></td>' +
-                '<td class="px-3 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full ' + roleBadgeClass + ' font-label text-label-sm whitespace-nowrap">' + role + '</span></td>' +
+                '<td class="px-3 py-3.5"><div class="flex items-center gap-gutter-sm"><div class="user-avatar w-9 h-9 rounded-full ' + (isAktif ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-low text-light-on-surface-variant') + ' flex items-center justify-center font-label text-label-sm shrink-0"></div><div class="flex flex-col"><span class="user-name font-title text-title-md text-light-on-surface"></span><span class="user-email font-body text-body-sm text-light-on-surface-variant"></span></div></div></td>' +
+                '<td class="user-role-cell px-3 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full ' + roleBadgeClass + ' font-label text-label-sm whitespace-nowrap"></span></td>' +
                 '<td class="px-3 py-3.5 user-status-cell">' + (isAktif ? badgeAktif : badgeNonaktif) + '</td>' +
-                '<td class="px-3 py-3.5 text-right"><button type="button" class="' + (isAktif ? btnNonaktifkan : btnAktifkan) + '">' + (isAktif ? 'Nonaktifkan Akun' : 'Aktifkan Akun') + '</button></td>';
+                '<td class="px-3 py-3.5 text-right whitespace-nowrap"><div class="inline-flex items-center gap-1.5"><button type="button" class="btn-edit-user inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-primary text-light-primary hover:bg-light-primary-container font-label text-label-sm"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span><span>Edit</span></button><button type="button" class="' + (isAktif ? btnNonaktifkan : btnAktifkan) + '">' + (isAktif ? 'Nonaktifkan Akun' : 'Aktifkan Akun') + '</button></div></td>';
+
+            tr.querySelector('.user-avatar').textContent = initials;
+            tr.querySelector('.user-name').textContent = name;
+            tr.querySelector('.user-email').textContent = email;
+            tr.querySelector('.user-role-cell span').textContent = role;
 
             tbody.insertBefore(tr, tbody.firstChild);
             createForm.reset();
@@ -325,6 +486,7 @@
             createFeedback.classList.add('inline-flex');
             updateKpi();
             applyFilters();
+            window.showToast('success', 'Akun Dibuat', 'Akun ' + name + ' berhasil dibuat.');
         });
     })();
 </script>

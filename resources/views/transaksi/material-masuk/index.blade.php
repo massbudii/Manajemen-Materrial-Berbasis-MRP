@@ -195,20 +195,33 @@
                         @endif
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-light-outline-variant">
+                <tbody id="masuk-table-tbody" class="divide-y divide-light-outline-variant">
                     @foreach($materialMasuks as $m)
-                        <tr class="hover:bg-light-surface-container-low/60">
-                            <td class="px-3 py-3.5 font-mono text-mono-md text-light-on-surface-variant whitespace-nowrap">{{ $m['tanggal_masuk'] }}</td>
-                            <td class="px-3 py-3.5 font-title text-title-md text-light-on-surface">{{ $m['kawasan'] }}</td>
-                            <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface">{{ $m['material'] }}</td>
-                            <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface-variant">{{ $m['supplier'] }}</td>
-                            <td class="px-3 py-3.5 text-right font-mono text-mono-md font-semibold text-light-primary tabular-nums">+{{ number_format($m['jumlah_masuk'], 0, ',', '.') }} {{ $m['satuan'] }}</td>
-                            <td class="px-3 py-3.5 font-body text-body-sm text-light-on-surface-variant">{{ $m['keterangan'] }}</td>
+                        <tr class="masuk-row hover:bg-light-surface-container-low/60"
+                            data-tanggal="{{ $m['tanggal_masuk'] }}"
+                            data-kawasan="{{ $m['kawasan'] }}"
+                            data-material="{{ $m['material'] }}"
+                            data-satuan="{{ $m['satuan'] }}"
+                            data-supplier="{{ $m['supplier'] }}"
+                            data-jumlah="{{ $m['jumlah_masuk'] }}"
+                            data-keterangan="{{ $m['keterangan'] }}">
+                            <td class="masuk-tanggal px-3 py-3.5 font-mono text-mono-md text-light-on-surface-variant whitespace-nowrap">{{ $m['tanggal_masuk'] }}</td>
+                            <td class="masuk-kawasan px-3 py-3.5 font-title text-title-md text-light-on-surface">{{ $m['kawasan'] }}</td>
+                            <td class="masuk-material px-3 py-3.5 font-body text-body-md text-light-on-surface">{{ $m['material'] }}</td>
+                            <td class="masuk-supplier px-3 py-3.5 font-body text-body-md text-light-on-surface-variant">{{ $m['supplier'] }}</td>
+                            <td class="masuk-jumlah px-3 py-3.5 text-right font-mono text-mono-md font-semibold text-light-primary tabular-nums">+{{ number_format($m['jumlah_masuk'], 0, ',', '.') }} {{ $m['satuan'] }}</td>
+                            <td class="masuk-keterangan px-3 py-3.5 font-body text-body-sm text-light-on-surface-variant">{{ $m['keterangan'] }}</td>
                             <td class="px-3 py-3.5 font-body text-body-sm text-light-on-surface-variant">{{ $m['dibuat_oleh'] }}</td>
                             @if($isMandor)
                                 <td class="px-3 py-3.5 text-right whitespace-nowrap">
-                                    <button type="button" onclick="window.showToast('error', 'Hapus Transaksi', 'Simulasi penghapusan transaksi material masuk.')"
-                                            class="px-3 py-1.5 rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container font-label text-label-sm">Hapus</button>
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <button type="button" class="btn-edit-masuk inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-primary text-light-primary hover:bg-light-primary-container font-label text-label-sm">
+                                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+                                            <span>Edit</span>
+                                        </button>
+                                        <button type="button" onclick="window.showToast('error', 'Hapus Transaksi', 'Simulasi penghapusan transaksi material masuk.')"
+                                                class="px-3 py-1.5 rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container font-label text-label-sm">Hapus</button>
+                                    </div>
                                 </td>
                             @endif
                         </tr>
@@ -222,6 +235,80 @@
             <div data-dt-pager class="flex items-center gap-1.5"></div>
         </div>
     </section>
+
+    @if($isMandor)
+    <!-- Modal Edit Material Masuk (Khusus Mandor) -->
+    <div id="modal-edit-masuk" data-medina-modal class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+        <div class="w-full max-w-xl bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-xl overflow-hidden">
+            <header class="px-gutter-md py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+                <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-light-primary text-title-lg" aria-hidden="true">move_to_inbox</span>
+                    <h3 class="font-title text-title-lg text-light-on-surface">Edit Transaksi Material Masuk</h3>
+                </div>
+                <button type="button" onclick="window.closeMedinaModal('modal-edit-masuk')" class="text-light-outline hover:text-light-on-surface">
+                    <span class="material-symbols-outlined text-title-lg">close</span>
+                </button>
+            </header>
+            <form id="form-edit-masuk" novalidate class="p-gutter-md flex flex-col gap-gutter-md">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-sm text-light-on-surface">Kawasan (Aktif)</span>
+                        <select id="edit-masuk-kawasan" data-required="Pilih kawasan terlebih dahulu" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 pl-3 pr-8">
+                            <option value="Medina Residence 1">Medina Residence 1</option>
+                            <option value="Medina Residence 2">Medina Residence 2</option>
+                        </select>
+                    </label>
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-sm text-light-on-surface">Tanggal Masuk</span>
+                        <input id="edit-masuk-tanggal" type="date" data-required="Tanggal masuk wajib diisi" class="rounded border border-light-outline-variant bg-light-surface font-mono text-mono-md py-2 px-3">
+                    </label>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-sm text-light-on-surface">Material</span>
+                        <select id="edit-masuk-material" data-required="Pilih material terlebih dahulu" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 pl-3 pr-8">
+                            <option value="Semen Portland 50kg|Zak">Semen Portland 50kg (Zak)</option>
+                            <option value="Besi Beton 10mm|Batang">Besi Beton 10mm (Batang)</option>
+                            <option value="Bata Ringan Hebel|m³">Bata Ringan Hebel (m³)</option>
+                            <option value="Pasir Cor|m³">Pasir Cor (m³)</option>
+                            <option value="Keramik Lantai 40x40|Dus">Keramik Lantai 40x40 (Dus)</option>
+                            <option value="Cat Tembok Eksterior 25kg|Pail">Cat Tembok Eksterior 25kg (Pail)</option>
+                        </select>
+                    </label>
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-sm text-light-on-surface">Supplier</span>
+                        <select id="edit-masuk-supplier" data-required="Pilih supplier terlebih dahulu" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 pl-3 pr-8">
+                            <option value="PT. Semen Nusantara">PT. Semen Nusantara</option>
+                            <option value="CV. Baja Mandiri">CV. Baja Mandiri</option>
+                            <option value="TB. Sinar Jaya Abadi">TB. Sinar Jaya Abadi</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md items-end">
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-sm text-light-on-surface">Jumlah Masuk</span>
+                        <input id="edit-masuk-jumlah" type="number" step="0.01" data-required="Jumlah masuk harus diisi" data-min="0.01" data-min-message="Harus lebih dari 0" class="rounded border border-light-outline-variant bg-light-surface font-mono text-mono-md py-2 px-3">
+                    </label>
+                    <div class="flex flex-col gap-1">
+                        <span class="font-label text-label-sm text-light-on-surface-variant">Satuan Otomatis</span>
+                        <span id="edit-masuk-satuan-badge" class="inline-flex items-center px-3 py-2 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-md text-light-on-surface">Zak</span>
+                    </div>
+                </div>
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm text-light-on-surface">Keterangan / No. Surat Jalan</span>
+                    <input id="edit-masuk-keterangan" type="text" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 px-3">
+                </label>
+                <div class="flex justify-end gap-2 pt-3 border-t border-light-outline-variant">
+                    <button type="button" onclick="window.closeMedinaModal('modal-edit-masuk')" class="px-4 py-2 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md">Batal</button>
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-tertiary font-label text-label-md">
+                        <span class="material-symbols-outlined text-title-md">save</span>
+                        <span>Simpan Perubahan</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    @endif
 @endsection
 
 @push('scripts')
@@ -260,5 +347,66 @@
             syncMasukBulkNumbers();
         }
     }
+
+    @if($isMandor)
+    (function () {
+        var tbody = document.getElementById('masuk-table-tbody');
+        var form = document.getElementById('form-edit-masuk');
+        var matSel = document.getElementById('edit-masuk-material');
+        var satuanBadge = document.getElementById('edit-masuk-satuan-badge');
+        var activeRow = null;
+
+        function syncMasukSatuan() {
+            var parts = (matSel.value || '').split('|');
+            satuanBadge.textContent = parts[1] || '-';
+        }
+        matSel.addEventListener('change', syncMasukSatuan);
+
+        tbody.addEventListener('click', function (e) {
+            var btn = e.target.closest('.btn-edit-masuk');
+            if (!btn) return;
+            activeRow = btn.closest('.masuk-row');
+            document.getElementById('edit-masuk-kawasan').value = activeRow.getAttribute('data-kawasan') || 'Medina Residence 1';
+            document.getElementById('edit-masuk-tanggal').value = window.medinaParseIndoDate(activeRow.getAttribute('data-tanggal'));
+            matSel.value = (activeRow.getAttribute('data-material') || '') + '|' + (activeRow.getAttribute('data-satuan') || '');
+            syncMasukSatuan();
+            document.getElementById('edit-masuk-supplier').value = activeRow.getAttribute('data-supplier') || '';
+            document.getElementById('edit-masuk-jumlah').value = activeRow.getAttribute('data-jumlah') || 0;
+            document.getElementById('edit-masuk-keterangan').value = activeRow.getAttribute('data-keterangan') || '';
+            window.openMedinaModal('modal-edit-masuk');
+        });
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!window.validateMedinaForm(form) || !activeRow) return;
+            var kawasan = document.getElementById('edit-masuk-kawasan').value;
+            var tanggalIndo = window.medinaFormatIndoDate(document.getElementById('edit-masuk-tanggal').value);
+            var parts = matSel.value.split('|');
+            var material = parts[0] || '';
+            var satuan = parts[1] || '';
+            var supplier = document.getElementById('edit-masuk-supplier').value;
+            var jumlah = parseFloat(document.getElementById('edit-masuk-jumlah').value) || 0;
+            var keterangan = document.getElementById('edit-masuk-keterangan').value.trim();
+
+            activeRow.setAttribute('data-kawasan', kawasan);
+            activeRow.setAttribute('data-tanggal', tanggalIndo);
+            activeRow.setAttribute('data-material', material);
+            activeRow.setAttribute('data-satuan', satuan);
+            activeRow.setAttribute('data-supplier', supplier);
+            activeRow.setAttribute('data-jumlah', jumlah);
+            activeRow.setAttribute('data-keterangan', keterangan);
+
+            activeRow.querySelector('.masuk-tanggal').textContent = tanggalIndo;
+            activeRow.querySelector('.masuk-kawasan').textContent = kawasan;
+            activeRow.querySelector('.masuk-material').textContent = material;
+            activeRow.querySelector('.masuk-supplier').textContent = supplier;
+            activeRow.querySelector('.masuk-jumlah').textContent = '+' + window.medinaFormatNumber(jumlah) + ' ' + satuan;
+            activeRow.querySelector('.masuk-keterangan').textContent = keterangan;
+
+            window.closeMedinaModal('modal-edit-masuk');
+            window.showToast('success', 'Perubahan Disimpan', 'Transaksi material masuk ' + material + ' berhasil diperbarui.');
+        });
+    })();
+    @endif
 </script>
 @endpush

@@ -85,19 +85,28 @@
                         @endif
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-light-outline-variant">
+                <tbody id="tipe-table-tbody" class="divide-y divide-light-outline-variant">
                     @foreach($tipeUnits as $t)
-                        <tr class="hover:bg-light-surface-container-low/60">
-                            <td class="px-3 py-3.5 font-title text-title-md text-light-on-surface">{{ $t['nama_tipe'] }}</td>
-                            <td class="px-3 py-3.5 font-mono text-mono-md text-light-on-surface">{{ $t['luas_bangunan'] }}</td>
-                            <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface-variant">{{ $t['deskripsi'] }}</td>
+                        <tr class="tipe-row hover:bg-light-surface-container-low/60"
+                            data-nama="{{ $t['nama_tipe'] }}"
+                            data-luas="{{ $t['luas_bangunan'] }}"
+                            data-deskripsi="{{ $t['deskripsi'] }}">
+                            <td class="tipe-nama px-3 py-3.5 font-title text-title-md text-light-on-surface">{{ $t['nama_tipe'] }}</td>
+                            <td class="tipe-luas px-3 py-3.5 font-mono text-mono-md text-light-on-surface">{{ $t['luas_bangunan'] }}</td>
+                            <td class="tipe-deskripsi px-3 py-3.5 font-body text-body-md text-light-on-surface-variant">{{ $t['deskripsi'] }}</td>
                             <td class="px-3 py-3.5">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm">{{ $t['jumlah_rab'] }} Material</span>
                             </td>
                             @if($isAdmin)
                                 <td class="px-3 py-3.5 text-right whitespace-nowrap">
-                                    <button type="button" onclick="window.showToast('error', 'Hapus Tipe Unit', 'Simulasi penghapusan {{ $t['nama_tipe'] }}.')"
-                                            class="px-3 py-1.5 rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container font-label text-label-sm">Hapus</button>
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <button type="button" class="btn-edit-tipe inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-primary text-light-primary hover:bg-light-primary-container font-label text-label-sm">
+                                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+                                            <span>Edit</span>
+                                        </button>
+                                        <button type="button" onclick="window.showToast('error', 'Hapus Tipe Unit', 'Simulasi penghapusan tipe unit.')"
+                                                class="px-3 py-1.5 rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container font-label text-label-sm">Hapus</button>
+                                    </div>
                                 </td>
                             @endif
                         </tr>
@@ -110,4 +119,84 @@
             <div data-dt-pager class="flex items-center gap-1.5"></div>
         </div>
     </section>
+
+    @if($isAdmin)
+    <!-- Modal Edit Tipe Unit -->
+    <div id="modal-edit-tipe" data-medina-modal class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+        <div class="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-xl overflow-hidden">
+            <header class="px-gutter-md py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+                <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-light-primary text-title-lg" aria-hidden="true">apartment</span>
+                    <h3 class="font-title text-title-lg text-light-on-surface">Edit Data Tipe Unit</h3>
+                </div>
+                <button type="button" onclick="window.closeMedinaModal('modal-edit-tipe')" class="text-light-outline hover:text-light-on-surface">
+                    <span class="material-symbols-outlined text-title-lg">close</span>
+                </button>
+            </header>
+            <form id="form-edit-tipe" novalidate class="p-gutter-md flex flex-col gap-gutter-md">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-sm text-light-on-surface">Nama Tipe</span>
+                        <input id="edit-tipe-nama" type="text" data-required="Nama tipe unit wajib diisi" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 px-3">
+                    </label>
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-sm text-light-on-surface">Luas Bangunan</span>
+                        <input id="edit-tipe-luas" type="text" data-required="Luas bangunan wajib diisi" class="rounded border border-light-outline-variant bg-light-surface font-mono text-mono-md py-2 px-3">
+                    </label>
+                </div>
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm text-light-on-surface">Deskripsi</span>
+                    <textarea id="edit-tipe-deskripsi" rows="3" data-required="Deskripsi tipe unit wajib diisi" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 px-3"></textarea>
+                </label>
+                <div class="flex justify-end gap-2 pt-3 border-t border-light-outline-variant">
+                    <button type="button" onclick="window.closeMedinaModal('modal-edit-tipe')" class="px-4 py-2 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md">Batal</button>
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-tertiary font-label text-label-md">
+                        <span class="material-symbols-outlined text-title-md">save</span>
+                        <span>Simpan Perubahan</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    @endif
 @endsection
+
+@if($isAdmin)
+@push('scripts')
+<script>
+    (function () {
+        var tbody = document.getElementById('tipe-table-tbody');
+        var form = document.getElementById('form-edit-tipe');
+        var activeRow = null;
+
+        tbody.addEventListener('click', function (e) {
+            var btn = e.target.closest('.btn-edit-tipe');
+            if (!btn) return;
+            activeRow = btn.closest('.tipe-row');
+            document.getElementById('edit-tipe-nama').value = activeRow.getAttribute('data-nama') || '';
+            document.getElementById('edit-tipe-luas').value = activeRow.getAttribute('data-luas') || '';
+            document.getElementById('edit-tipe-deskripsi').value = activeRow.getAttribute('data-deskripsi') || '';
+            window.openMedinaModal('modal-edit-tipe');
+        });
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!window.validateMedinaForm(form) || !activeRow) return;
+            var nama = document.getElementById('edit-tipe-nama').value.trim();
+            var luas = document.getElementById('edit-tipe-luas').value.trim();
+            var deskripsi = document.getElementById('edit-tipe-deskripsi').value.trim();
+
+            activeRow.setAttribute('data-nama', nama);
+            activeRow.setAttribute('data-luas', luas);
+            activeRow.setAttribute('data-deskripsi', deskripsi);
+            activeRow.querySelector('.tipe-nama').textContent = nama;
+            activeRow.querySelector('.tipe-luas').textContent = luas;
+            activeRow.querySelector('.tipe-deskripsi').textContent = deskripsi;
+
+            window.closeMedinaModal('modal-edit-tipe');
+            window.showToast('success', 'Perubahan Disimpan', 'Data ' + nama + ' berhasil diperbarui.');
+        });
+    })();
+</script>
+@endpush
+@endif

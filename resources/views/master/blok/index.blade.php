@@ -85,17 +85,26 @@
                         @endif
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-light-outline-variant">
+                <tbody id="blok-table-tbody" class="divide-y divide-light-outline-variant">
                     @foreach($bloks as $b)
-                        <tr class="hover:bg-light-surface-container-low/60">
-                            <td class="px-3 py-3.5 font-title text-title-md text-light-on-surface">{{ $b['kawasan'] }}</td>
-                            <td class="px-3 py-3.5 font-mono text-mono-md text-light-primary">{{ $b['kode_kawasan'] }}</td>
-                            <td class="px-3 py-3.5 font-title text-title-md text-light-on-surface">{{ $b['nama_blok'] }}</td>
+                        <tr class="blok-row hover:bg-light-surface-container-low/60"
+                            data-kawasan="{{ $b['kawasan'] }}"
+                            data-kode="{{ $b['kode_kawasan'] }}"
+                            data-nama="{{ $b['nama_blok'] }}">
+                            <td class="blok-kawasan px-3 py-3.5 font-title text-title-md text-light-on-surface">{{ $b['kawasan'] }}</td>
+                            <td class="blok-kode px-3 py-3.5 font-mono text-mono-md text-light-primary">{{ $b['kode_kawasan'] }}</td>
+                            <td class="blok-nama px-3 py-3.5 font-title text-title-md text-light-on-surface">{{ $b['nama_blok'] }}</td>
                             <td class="px-3 py-3.5 font-mono text-mono-md text-light-on-surface-variant tabular-nums">{{ $b['jumlah_unit'] }} Unit</td>
                             @if($isAdmin)
                                 <td class="px-3 py-3.5 text-right whitespace-nowrap">
-                                    <button type="button" onclick="window.showToast('error', 'Hapus Blok', 'Simulasi penghapusan {{ $b['nama_blok'] }}.')"
-                                            class="px-3 py-1.5 rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container font-label text-label-sm">Hapus</button>
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <button type="button" class="btn-edit-blok inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-primary text-light-primary hover:bg-light-primary-container font-label text-label-sm">
+                                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+                                            <span>Edit</span>
+                                        </button>
+                                        <button type="button" onclick="window.showToast('error', 'Hapus Blok', 'Simulasi penghapusan blok.')"
+                                                class="px-3 py-1.5 rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container font-label text-label-sm">Hapus</button>
+                                    </div>
                                 </td>
                             @endif
                         </tr>
@@ -108,4 +117,83 @@
             <div data-dt-pager class="flex items-center gap-1.5"></div>
         </div>
     </section>
+
+    @if($isAdmin)
+    <!-- Modal Edit Blok -->
+    <div id="modal-edit-blok" data-medina-modal class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+        <div class="w-full max-w-md bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-xl overflow-hidden">
+            <header class="px-gutter-md py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+                <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-light-primary text-title-lg" aria-hidden="true">grid_view</span>
+                    <h3 class="font-title text-title-lg text-light-on-surface">Edit Data Blok</h3>
+                </div>
+                <button type="button" onclick="window.closeMedinaModal('modal-edit-blok')" class="text-light-outline hover:text-light-on-surface">
+                    <span class="material-symbols-outlined text-title-lg">close</span>
+                </button>
+            </header>
+            <form id="form-edit-blok" novalidate class="p-gutter-md flex flex-col gap-gutter-md">
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm text-light-on-surface">Kawasan (Relasi)</span>
+                    <select id="edit-blok-kawasan" data-required="Pilih kawasan terlebih dahulu" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 pl-3 pr-8">
+                        <option value="">-- Pilih Kawasan --</option>
+                        <option value="Medina Residence 1 — Cileunyi" data-kode="KWS-01">Medina Residence 1 — Cileunyi (KWS-01)</option>
+                        <option value="Medina Residence 2 — Jatinangor" data-kode="KWS-02">Medina Residence 2 — Jatinangor (KWS-02)</option>
+                        <option value="Medina Green Valley — Rancaekek" data-kode="KWS-03">Medina Green Valley — Rancaekek (KWS-03)</option>
+                    </select>
+                </label>
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm text-light-on-surface">Nama Blok</span>
+                    <input id="edit-blok-nama" type="text" data-required="Nama blok wajib diisi" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 px-3">
+                </label>
+                <div class="flex justify-end gap-2 pt-3 border-t border-light-outline-variant">
+                    <button type="button" onclick="window.closeMedinaModal('modal-edit-blok')" class="px-4 py-2 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md">Batal</button>
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-tertiary font-label text-label-md">
+                        <span class="material-symbols-outlined text-title-md">save</span>
+                        <span>Simpan Perubahan</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    @endif
 @endsection
+
+@if($isAdmin)
+@push('scripts')
+<script>
+    (function () {
+        var tbody = document.getElementById('blok-table-tbody');
+        var form = document.getElementById('form-edit-blok');
+        var activeRow = null;
+
+        tbody.addEventListener('click', function (e) {
+            var btn = e.target.closest('.btn-edit-blok');
+            if (!btn) return;
+            activeRow = btn.closest('.blok-row');
+            document.getElementById('edit-blok-kawasan').value = activeRow.getAttribute('data-kawasan') || '';
+            document.getElementById('edit-blok-nama').value = activeRow.getAttribute('data-nama') || '';
+            window.openMedinaModal('modal-edit-blok');
+        });
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!window.validateMedinaForm(form) || !activeRow) return;
+            var sel = document.getElementById('edit-blok-kawasan');
+            var kawasan = sel.value;
+            var kode = sel.options[sel.selectedIndex] ? (sel.options[sel.selectedIndex].getAttribute('data-kode') || '') : '';
+            var nama = document.getElementById('edit-blok-nama').value.trim();
+
+            activeRow.setAttribute('data-kawasan', kawasan);
+            activeRow.setAttribute('data-kode', kode);
+            activeRow.setAttribute('data-nama', nama);
+            activeRow.querySelector('.blok-kawasan').textContent = kawasan;
+            activeRow.querySelector('.blok-kode').textContent = kode;
+            activeRow.querySelector('.blok-nama').textContent = nama;
+
+            window.closeMedinaModal('modal-edit-blok');
+            window.showToast('success', 'Perubahan Disimpan', 'Data ' + nama + ' berhasil diperbarui.');
+        });
+    })();
+</script>
+@endpush
+@endif

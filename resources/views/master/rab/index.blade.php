@@ -169,18 +169,29 @@
                         @endif
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-light-outline-variant">
+                <tbody id="rab-table-tbody" class="divide-y divide-light-outline-variant">
                     @foreach($rabItems as $r)
-                        <tr class="hover:bg-light-surface-container-low/60">
-                            <td class="px-3 py-3.5 font-title text-title-md text-light-on-surface">{{ $r['tipe_unit'] }}</td>
-                            <td class="px-3 py-3.5 font-mono text-mono-md font-semibold text-light-primary">{{ $r['kode_material'] }}</td>
-                            <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface">{{ $r['nama_material'] }}</td>
-                            <td class="px-3 py-3.5 text-right font-mono text-mono-md font-semibold text-light-on-surface tabular-nums">{{ number_format($r['jumlah_standar'], 0, ',', '.') }}</td>
-                            <td class="px-3 py-3.5 font-body text-body-md text-light-on-surface-variant">{{ $r['satuan'] }}</td>
+                        <tr class="rab-row hover:bg-light-surface-container-low/60"
+                            data-tipe="{{ $r['tipe_unit'] }}"
+                            data-kode="{{ $r['kode_material'] }}"
+                            data-nama="{{ $r['nama_material'] }}"
+                            data-jumlah="{{ $r['jumlah_standar'] }}"
+                            data-satuan="{{ $r['satuan'] }}">
+                            <td class="rab-tipe px-3 py-3.5 font-title text-title-md text-light-on-surface">{{ $r['tipe_unit'] }}</td>
+                            <td class="rab-kode px-3 py-3.5 font-mono text-mono-md font-semibold text-light-primary">{{ $r['kode_material'] }}</td>
+                            <td class="rab-nama px-3 py-3.5 font-body text-body-md text-light-on-surface">{{ $r['nama_material'] }}</td>
+                            <td class="rab-jumlah px-3 py-3.5 text-right font-mono text-mono-md font-semibold text-light-on-surface tabular-nums">{{ number_format($r['jumlah_standar'], 0, ',', '.') }}</td>
+                            <td class="rab-satuan px-3 py-3.5 font-body text-body-md text-light-on-surface-variant">{{ $r['satuan'] }}</td>
                             @if($isAdmin)
                                 <td class="px-3 py-3.5 text-right whitespace-nowrap">
-                                    <button type="button" onclick="window.showToast('error', 'Hapus Item RAB', 'Simulasi penghapusan item RAB {{ $r['nama_material'] }}.')"
-                                            class="px-3 py-1.5 rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container font-label text-label-sm">Hapus</button>
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <button type="button" class="btn-edit-rab inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-primary text-light-primary hover:bg-light-primary-container font-label text-label-sm">
+                                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
+                                            <span>Edit</span>
+                                        </button>
+                                        <button type="button" onclick="window.showToast('error', 'Hapus Item RAB', 'Simulasi penghapusan item RAB.')"
+                                                class="px-3 py-1.5 rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container font-label text-label-sm">Hapus</button>
+                                    </div>
                                 </td>
                             @endif
                         </tr>
@@ -194,6 +205,61 @@
             <div data-dt-pager class="flex items-center gap-1.5"></div>
         </div>
     </section>
+
+    @if($isAdmin)
+    <!-- Modal Edit Standar RAB -->
+    <div id="modal-edit-rab" data-medina-modal class="hidden fixed inset-0 z-50 items-center justify-center bg-slate-900/45 backdrop-blur-xs p-4">
+        <div class="w-full max-w-lg bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-xl overflow-hidden">
+            <header class="px-gutter-md py-gutter-md border-b border-light-outline-variant flex items-center justify-between">
+                <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-light-primary text-title-lg" aria-hidden="true">receipt_long</span>
+                    <h3 class="font-title text-title-lg text-light-on-surface">Edit Item Standar RAB</h3>
+                </div>
+                <button type="button" onclick="window.closeMedinaModal('modal-edit-rab')" class="text-light-outline hover:text-light-on-surface">
+                    <span class="material-symbols-outlined text-title-lg">close</span>
+                </button>
+            </header>
+            <form id="form-edit-rab" novalidate class="p-gutter-md flex flex-col gap-gutter-md">
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm text-light-on-surface">Tipe Unit</span>
+                    <select id="edit-rab-tipe" data-required="Pilih tipe unit terlebih dahulu" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 pl-3 pr-8">
+                        <option value="Tipe 36/72">Tipe 36/72</option>
+                        <option value="Tipe 45/90">Tipe 45/90</option>
+                        <option value="Tipe 54/105">Tipe 54/105</option>
+                    </select>
+                </label>
+                <label class="flex flex-col gap-1">
+                    <span class="font-label text-label-sm text-light-on-surface">Material</span>
+                    <select id="edit-rab-material" data-required="Pilih material terlebih dahulu" class="rounded border border-light-outline-variant bg-light-surface font-body text-body-sm py-2 pl-3 pr-8">
+                        <option value="MAT-001|Semen Portland 50kg|Zak">MAT-001 — Semen Portland 50kg (Zak)</option>
+                        <option value="MAT-002|Besi Beton 10mm|Batang">MAT-002 — Besi Beton 10mm (Batang)</option>
+                        <option value="MAT-003|Bata Ringan Hebel|m³">MAT-003 — Bata Ringan Hebel (m³)</option>
+                        <option value="MAT-004|Pasir Cor|m³">MAT-004 — Pasir Cor (m³)</option>
+                        <option value="MAT-005|Keramik Lantai 40x40|Dus">MAT-005 — Keramik Lantai 40x40 (Dus)</option>
+                        <option value="MAT-006|Cat Tembok Eksterior 25kg|Pail">MAT-006 — Cat Tembok Eksterior 25kg (Pail)</option>
+                    </select>
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md items-end">
+                    <label class="flex flex-col gap-1">
+                        <span class="font-label text-label-sm text-light-on-surface">Jumlah Standar RAB</span>
+                        <input id="edit-rab-jumlah" type="number" step="0.01" data-required="Jumlah standar RAB harus diisi" data-min="0.01" data-min-message="Harus lebih dari 0" class="rounded border border-light-outline-variant bg-light-surface font-mono text-mono-md py-2 px-3">
+                    </label>
+                    <div class="flex flex-col gap-1">
+                        <span class="font-label text-label-sm text-light-on-surface-variant">Satuan Otomatis</span>
+                        <span id="edit-rab-satuan-badge" class="inline-flex items-center px-3 py-2 rounded bg-light-surface-container-low border border-light-outline-variant font-mono text-mono-md text-light-on-surface">Zak</span>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-light-outline-variant">
+                    <button type="button" onclick="window.closeMedinaModal('modal-edit-rab')" class="px-4 py-2 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md">Batal</button>
+                    <button type="submit" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-tertiary font-label text-label-md">
+                        <span class="material-symbols-outlined text-title-md">save</span>
+                        <span>Simpan Perubahan</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    @endif
 @endsection
 
 @push('scripts')
@@ -239,5 +305,59 @@
             syncRabBulkNumbers();
         }
     }
+
+    @if($isAdmin)
+    (function () {
+        var tbody = document.getElementById('rab-table-tbody');
+        var form = document.getElementById('form-edit-rab');
+        var matSel = document.getElementById('edit-rab-material');
+        var satuanBadge = document.getElementById('edit-rab-satuan-badge');
+        var activeRow = null;
+
+        function syncRabSatuan() {
+            var parts = (matSel.value || '').split('|');
+            satuanBadge.textContent = parts[2] || '-';
+        }
+        matSel.addEventListener('change', syncRabSatuan);
+
+        tbody.addEventListener('click', function (e) {
+            var btn = e.target.closest('.btn-edit-rab');
+            if (!btn) return;
+            activeRow = btn.closest('.rab-row');
+            document.getElementById('edit-rab-tipe').value = activeRow.getAttribute('data-tipe') || 'Tipe 36/72';
+            var key = (activeRow.getAttribute('data-kode') || '') + '|' + (activeRow.getAttribute('data-nama') || '') + '|' + (activeRow.getAttribute('data-satuan') || '');
+            matSel.value = key;
+            syncRabSatuan();
+            document.getElementById('edit-rab-jumlah').value = activeRow.getAttribute('data-jumlah') || 0;
+            window.openMedinaModal('modal-edit-rab');
+        });
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (!window.validateMedinaForm(form) || !activeRow) return;
+            var tipe = document.getElementById('edit-rab-tipe').value;
+            var parts = matSel.value.split('|');
+            var kode = parts[0] || '';
+            var nama = parts[1] || '';
+            var satuan = parts[2] || '';
+            var jumlah = parseFloat(document.getElementById('edit-rab-jumlah').value) || 0;
+
+            activeRow.setAttribute('data-tipe', tipe);
+            activeRow.setAttribute('data-kode', kode);
+            activeRow.setAttribute('data-nama', nama);
+            activeRow.setAttribute('data-satuan', satuan);
+            activeRow.setAttribute('data-jumlah', jumlah);
+
+            activeRow.querySelector('.rab-tipe').textContent = tipe;
+            activeRow.querySelector('.rab-kode').textContent = kode;
+            activeRow.querySelector('.rab-nama').textContent = nama;
+            activeRow.querySelector('.rab-jumlah').textContent = window.medinaFormatNumber(jumlah);
+            activeRow.querySelector('.rab-satuan').textContent = satuan;
+
+            window.closeMedinaModal('modal-edit-rab');
+            window.showToast('success', 'Perubahan Disimpan', 'Standar RAB ' + nama + ' (' + tipe + ') berhasil diperbarui.');
+        });
+    })();
+    @endif
 </script>
 @endpush
