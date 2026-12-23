@@ -98,12 +98,13 @@
                             @if($isAdmin)
                                 <td class="px-3 py-3.5 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
-                                        <button type="button" class="btn-edit-blok inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-primary text-light-primary hover:bg-light-primary-container font-label text-label-sm">
+                                        <button type="button" title="Edit" aria-label="Edit" class="btn-edit-blok w-8 h-8 inline-flex items-center justify-center rounded border border-light-primary text-light-primary hover:bg-light-primary-container">
                                             <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
-                                            <span>Edit</span>
                                         </button>
-                                        <button type="button" onclick="window.showToast('error', 'Hapus Blok', 'Simulasi penghapusan blok.')"
-                                                class="px-3 py-1.5 rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container font-label text-label-sm">Hapus</button>
+                                        <button type="button" title="Hapus" aria-label="Hapus" onclick="window.showToast('error', 'Hapus Blok', 'Simulasi penghapusan blok.')"
+                                                class="w-8 h-8 inline-flex items-center justify-center rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container">
+                                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+                                        </button>
                                     </div>
                                 </td>
                             @endif

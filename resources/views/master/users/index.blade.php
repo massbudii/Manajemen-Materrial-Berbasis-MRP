@@ -200,14 +200,17 @@
                                     </span>
                                 @else
                                     <div class="inline-flex items-center gap-1.5">
-                                        <button type="button" class="btn-edit-user inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-primary text-light-primary hover:bg-light-primary-container font-label text-label-sm">
+                                        <button type="button" title="Edit" aria-label="Edit" class="btn-edit-user w-8 h-8 inline-flex items-center justify-center rounded border border-light-primary text-light-primary hover:bg-light-primary-container">
                                             <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
-                                            <span>Edit</span>
                                         </button>
                                         @if($statusLabel === 'Aktif')
-                                            <button type="button" class="btn-toggle-user px-3 py-1.5 rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container font-label text-label-sm whitespace-nowrap">Nonaktifkan Akun</button>
+                                            <button type="button" title="Nonaktifkan Akun" aria-label="Nonaktifkan Akun" class="btn-toggle-user w-8 h-8 inline-flex items-center justify-center rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container">
+                                                <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_off</span>
+                                            </button>
                                         @else
-                                            <button type="button" class="btn-toggle-user px-3 py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-tertiary font-label text-label-sm whitespace-nowrap">Aktifkan Akun</button>
+                                            <button type="button" title="Aktifkan Akun" aria-label="Aktifkan Akun" class="btn-toggle-user w-8 h-8 inline-flex items-center justify-center rounded bg-light-primary text-light-on-primary hover:bg-light-tertiary">
+                                                <span class="material-symbols-outlined text-title-md" aria-hidden="true">how_to_reg</span>
+                                            </button>
                                         @endif
                                     </div>
                                 @endif
@@ -291,8 +294,10 @@
 
         var badgeAktif = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm whitespace-nowrap">Aktif</span>';
         var badgeNonaktif = '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm whitespace-nowrap">Nonaktif</span>';
-        var btnNonaktifkan = 'btn-toggle-user px-3 py-1.5 rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container font-label text-label-sm whitespace-nowrap';
-        var btnAktifkan = 'btn-toggle-user px-3 py-1.5 rounded bg-light-primary text-light-on-primary hover:bg-light-tertiary font-label text-label-sm whitespace-nowrap';
+        var btnNonaktifkan = 'btn-toggle-user w-8 h-8 inline-flex items-center justify-center rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container';
+        var btnAktifkan = 'btn-toggle-user w-8 h-8 inline-flex items-center justify-center rounded bg-light-primary text-light-on-primary hover:bg-light-tertiary';
+        var iconNonaktifkan = '<span class="material-symbols-outlined text-title-md" aria-hidden="true">person_off</span>';
+        var iconAktifkan = '<span class="material-symbols-outlined text-title-md" aria-hidden="true">how_to_reg</span>';
 
         function updateKpi() {
             var rows = document.querySelectorAll('.user-row');
@@ -369,12 +374,16 @@
                 }
                 row.setAttribute('data-status', 'Nonaktif');
                 statusCell.innerHTML = badgeNonaktif;
-                btn.textContent = 'Aktifkan Akun';
+                btn.title = 'Aktifkan Akun';
+                btn.setAttribute('aria-label', 'Aktifkan Akun');
+                btn.innerHTML = iconAktifkan;
                 btn.className = btnAktifkan;
             } else {
                 row.setAttribute('data-status', 'Aktif');
                 statusCell.innerHTML = badgeAktif;
-                btn.textContent = 'Nonaktifkan Akun';
+                btn.title = 'Nonaktifkan Akun';
+                btn.setAttribute('aria-label', 'Nonaktifkan Akun');
+                btn.innerHTML = iconNonaktifkan;
                 btn.className = btnNonaktifkan;
             }
             updateKpi();
@@ -433,7 +442,9 @@
             statusCell.innerHTML = newStatus === 'Aktif' ? badgeAktif : badgeNonaktif;
             var toggleBtn = activeUserRow.querySelector('.btn-toggle-user');
             if (toggleBtn) {
-                toggleBtn.textContent = newStatus === 'Aktif' ? 'Nonaktifkan Akun' : 'Aktifkan Akun';
+                toggleBtn.title = newStatus === 'Aktif' ? 'Nonaktifkan Akun' : 'Aktifkan Akun';
+                toggleBtn.setAttribute('aria-label', toggleBtn.title);
+                toggleBtn.innerHTML = newStatus === 'Aktif' ? iconNonaktifkan : iconAktifkan;
                 toggleBtn.className = newStatus === 'Aktif' ? btnNonaktifkan : btnAktifkan;
             }
 
@@ -472,7 +483,7 @@
                 '<td class="px-3 py-3.5"><div class="flex items-center gap-gutter-sm"><div class="user-avatar w-9 h-9 rounded-full ' + (isAktif ? 'bg-light-primary text-light-on-primary' : 'bg-light-surface-container-low text-light-on-surface-variant') + ' flex items-center justify-center font-label text-label-sm shrink-0"></div><div class="flex flex-col"><span class="user-name font-title text-title-md text-light-on-surface"></span><span class="user-email font-body text-body-sm text-light-on-surface-variant"></span></div></div></td>' +
                 '<td class="user-role-cell px-3 py-3.5"><span class="inline-flex items-center px-2.5 py-0.5 rounded-full ' + roleBadgeClass + ' font-label text-label-sm whitespace-nowrap"></span></td>' +
                 '<td class="px-3 py-3.5 user-status-cell">' + (isAktif ? badgeAktif : badgeNonaktif) + '</td>' +
-                '<td class="px-3 py-3.5 text-right whitespace-nowrap"><div class="inline-flex items-center gap-1.5"><button type="button" class="btn-edit-user inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-primary text-light-primary hover:bg-light-primary-container font-label text-label-sm"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span><span>Edit</span></button><button type="button" class="' + (isAktif ? btnNonaktifkan : btnAktifkan) + '">' + (isAktif ? 'Nonaktifkan Akun' : 'Aktifkan Akun') + '</button></div></td>';
+                '<td class="px-3 py-3.5 text-right whitespace-nowrap"><div class="inline-flex items-center gap-1.5"><button type="button" title="Edit" aria-label="Edit" class="btn-edit-user w-8 h-8 inline-flex items-center justify-center rounded border border-light-primary text-light-primary hover:bg-light-primary-container"><span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span></button><button type="button" title="' + (isAktif ? 'Nonaktifkan Akun' : 'Aktifkan Akun') + '" aria-label="' + (isAktif ? 'Nonaktifkan Akun' : 'Aktifkan Akun') + '" class="' + (isAktif ? btnNonaktifkan : btnAktifkan) + '">' + (isAktif ? iconNonaktifkan : iconAktifkan) + '</button></div></td>';
 
             tr.querySelector('.user-avatar').textContent = initials;
             tr.querySelector('.user-name').textContent = name;

@@ -143,16 +143,15 @@
                             @if($isAdmin)
                                 <td class="px-3 py-3.5 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
-                                        <button type="button" class="btn-edit-kawasan inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-primary text-light-primary hover:bg-light-primary-container font-label text-label-sm">
+                                        <button type="button" title="Edit" aria-label="Edit" class="btn-edit-kawasan w-8 h-8 inline-flex items-center justify-center rounded border border-light-primary text-light-primary hover:bg-light-primary-container">
                                             <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
-                                            <span>Edit</span>
                                         </button>
-                                        <button type="button" class="btn-toggle-kawasan px-3 py-1.5 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-sm">
-                                            {{ $k['status'] === 'aktif' ? 'Tandai Selesai' : 'Aktifkan' }}
+                                        <button type="button" title="{{ $k['status'] === 'aktif' ? 'Tandai Selesai' : 'Aktifkan' }}" aria-label="{{ $k['status'] === 'aktif' ? 'Tandai Selesai' : 'Aktifkan' }}" class="btn-toggle-kawasan w-8 h-8 inline-flex items-center justify-center rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low">
+                                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">{{ $k['status'] === 'aktif' ? 'task_alt' : 'restart_alt' }}</span>
                                         </button>
-                                        <button type="button" onclick="window.showToast('error', 'Hapus Kawasan', 'Simulasi penghapusan kawasan.')"
-                                                class="px-3 py-1.5 rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container font-label text-label-sm">
-                                            Hapus
+                                        <button type="button" title="Hapus" aria-label="Hapus" onclick="window.showToast('error', 'Hapus Kawasan', 'Simulasi penghapusan kawasan.')"
+                                                class="w-8 h-8 inline-flex items-center justify-center rounded border border-light-secondary text-light-secondary hover:bg-light-secondary-container">
+                                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
                                         </button>
                                     </div>
                                 </td>
@@ -241,11 +240,19 @@
             if (status === 'aktif') {
                 badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm';
                 badge.textContent = 'Aktif';
-                if (toggleBtn) toggleBtn.textContent = 'Tandai Selesai';
+                if (toggleBtn) {
+                    toggleBtn.title = 'Tandai Selesai';
+                    toggleBtn.setAttribute('aria-label', 'Tandai Selesai');
+                    toggleBtn.querySelector('.material-symbols-outlined').textContent = 'task_alt';
+                }
             } else {
                 badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm';
                 badge.textContent = 'Selesai';
-                if (toggleBtn) toggleBtn.textContent = 'Aktifkan';
+                if (toggleBtn) {
+                    toggleBtn.title = 'Aktifkan';
+                    toggleBtn.setAttribute('aria-label', 'Aktifkan');
+                    toggleBtn.querySelector('.material-symbols-outlined').textContent = 'restart_alt';
+                }
             }
             cell.innerHTML = '';
             cell.appendChild(badge);

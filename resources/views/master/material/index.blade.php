@@ -178,12 +178,11 @@
                             @if($isAdmin)
                                 <td class="px-3 py-3.5 text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
-                                        <button type="button" class="btn-edit-material inline-flex items-center gap-1 px-3 py-1.5 rounded border border-light-primary text-light-primary hover:bg-light-primary-container font-label text-label-sm">
+                                        <button type="button" title="Edit" aria-label="Edit" class="btn-edit-material w-8 h-8 inline-flex items-center justify-center rounded border border-light-primary text-light-primary hover:bg-light-primary-container">
                                             <span class="material-symbols-outlined text-title-md" aria-hidden="true">edit</span>
-                                            <span>Edit</span>
                                         </button>
-                                        <button type="button" class="btn-toggle-material px-3 py-1.5 rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low font-label text-label-sm">
-                                            {{ $m['status'] === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' }}
+                                        <button type="button" title="{{ $m['status'] === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' }}" aria-label="{{ $m['status'] === 'aktif' ? 'Nonaktifkan' : 'Aktifkan' }}" class="btn-toggle-material w-8 h-8 inline-flex items-center justify-center rounded border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low">
+                                            <span class="material-symbols-outlined text-title-md" aria-hidden="true">{{ $m['status'] === 'aktif' ? 'block' : 'check_circle' }}</span>
                                         </button>
                                     </div>
                                 </td>
@@ -326,11 +325,19 @@
             if (status === 'aktif') {
                 badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm';
                 badge.textContent = 'Aktif';
-                if (toggleBtn) toggleBtn.textContent = 'Nonaktifkan';
+                if (toggleBtn) {
+                    toggleBtn.title = 'Nonaktifkan';
+                    toggleBtn.setAttribute('aria-label', 'Nonaktifkan');
+                    toggleBtn.querySelector('.material-symbols-outlined').textContent = 'block';
+                }
             } else {
                 badge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm';
                 badge.textContent = 'Nonaktif';
-                if (toggleBtn) toggleBtn.textContent = 'Aktifkan';
+                if (toggleBtn) {
+                    toggleBtn.title = 'Aktifkan';
+                    toggleBtn.setAttribute('aria-label', 'Aktifkan');
+                    toggleBtn.querySelector('.material-symbols-outlined').textContent = 'check_circle';
+                }
             }
             cell.innerHTML = '';
             cell.appendChild(badge);
